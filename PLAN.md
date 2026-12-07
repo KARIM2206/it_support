@@ -2,7 +2,9 @@
 
 > **Single source of truth.** After each phase: tick checkboxes, log deviations in the [Changelog](#10-changelog--deviations), and adjust later phases if needed.
 >
-> **Status:** 🟡 Revision 2 awaiting approval · **Current phase:** none · **Last updated:** 2026-12-07
+> **Status:** ✅ Revision 2 approved (with decisions of 2026-12-07) · **Execution checklist:** [PHASES.md](PHASES.md) · **Current phase:** none (awaiting PHASES.md approval) · **Last updated:** 2026-12-07
+>
+> **Decisions 2026-12-07:** built from scratch (no BugFlow code) · Q1 yes · Q2 yes · Q3 yes as the very last optional item · **MVP = 0, 1A, 1B, 1C, 2A, 2B, 2C, 2D (new preview deploy), 3A without SoftwareInstall, 3B, 4A** · everything else after the MVP release and only on confirmation. Phase-level details live in PHASES.md; deviations are logged in §10.
 
 **What changed in Revision 2 (summary):** new **Troubleshooting module** (diagnostic steps, commands, outputs, root cause), **enhanced asset + software inventory**, **user & access management** (account status, password resets, lockouts, access requests), **structured troubleshooting KB** linked to tickets/cases, an explicit **end-to-end support workflow**, a richer **dashboard**, and a full **docs/** portfolio set. Stack, architecture, and phase structure are unchanged; phases were split/extended where scope grew. Full diff in [§10](#10-changelog--deviations).
 
@@ -427,7 +429,7 @@ flowchart TD
 
 **Checkpoint rule:** I stop at the end of **every sub-phase**, run lint/typecheck/tests/app, tick this file, report what changed + how to verify, and wait for **"continue"**.
 
-**Seed strategy:** `prisma/seed/` is modular and idempotent (upserts on natural keys). Each phase adds its own seed module, so `npm run seed` always reflects the features built so far.
+**Seed strategy:** `prisma/seed/` is modular and idempotent. *(Deviation 2026-12-07: instead of upserts, `npm run seed` resets demo data — truncate + restart identities, then deterministic inserts — giving stable ticket numbers; guarded against `VERCEL_ENV=production`.)* Each phase adds its own seed module, so `npm run seed` always reflects the features built so far.
 
 Common verification (PowerShell, project root):
 
@@ -442,7 +444,7 @@ npm run dev        # http://localhost:3000
 
 **Goal:** running Next.js app connected to Neon, tooling and motion layer in place.
 
-- [ ] `git init`, commit `PLAN.md` *(done — `7acf8c0`)*
+- [x] `git init`, commit `PLAN.md` *(done — `7acf8c0`)*
 - [x] `.env` with Neon pooled `DATABASE_URL` + direct `DIRECT_URL` *(created, gitignored)*
 - [ ] Scaffold with `npx create-next-app@latest` (TS, App Router, Tailwind, ESLint, `src/`, `@/*`) into a temp subfolder, move files in, merge `.gitignore`
 - [ ] TS `strict` + `noUncheckedIndexedAccess`; Prettier + `prettier-plugin-tailwindcss` + `eslint-config-prettier`; scripts `lint`, `format`, `typecheck`, `test`
@@ -597,7 +599,7 @@ npm run dev        # http://localhost:3000
 - [ ] **Link article to ticket** (TECH/ADMIN) from ticket detail; unlink
 - [ ] **Suggested articles** on ticket detail: issue type (if case) > category > keyword overlap (`domain/kb-suggest.ts` + tests); top 3; one-click "link"
 - [ ] **Create article from case** — pre-fills problem/symptoms/causes/steps/commands/solution from a solved case
-- [ ] Seed module `kb.ts`: **12 articles** — DHCP failure (169.254.x.x / APIPA), DNS resolution failure, IP address conflict, default gateway unreachable, Wi-Fi connected but no internet, slow internet diagnosis, slow Windows performance, network printer not found / offline, print spooler stuck, account locked out, shared folder access denied (permissions / SMB 445), RDP connection fails, duplex mismatch / CRC errors *(13 if all kept — final list trimmed to 12 during the phase)*
+- [ ] Seed module `kb.ts`: **exactly 12 articles** — DHCP failure (169.254.x.x / APIPA), DNS resolution failure, IP address conflict, default gateway unreachable, Wi-Fi connected but no internet, slow internet diagnosis, slow Windows performance, network printer offline or not found (incl. stuck print spooler), account locked out repeatedly, shared folder access denied (permissions / SMB 445), RDP connection fails, duplex mismatch / CRC errors *(printer + spooler merged; exact titles in PHASES.md)*
 - [ ] Motion: card grid stagger + layout on search, preview tab crossfade
 
 **Done when:** searching "169.254" finds the DHCP article; a DNS case suggests the DNS article first; `<script>` in markdown renders inert; KB ↔ ticket ↔ case links navigable.
@@ -793,10 +795,11 @@ npm run dev        # http://localhost:3000
 | Public demo data altered by visitors | Re-seed instructions; lockout disabled in production |
 | DB password was shared in chat | Rotate it in Neon (Roles → Reset password) before deployment and update `.env` |
 
-### Open questions
-1. **Lockout:** OK to auto-lock after 5 failed logins locally, with it **disabled on the public demo** (`ACCOUNT_LOCKOUT_ENABLED=false`)? *(Recommended: yes)*
-2. **Technician permissions:** OK that technicians can **reset passwords / unlock** standard USER accounts, while role changes, disabling and access approvals are ADMIN-only? *(Recommended: yes — realistic L1 scope)*
-3. **Optional extra (not in plan unless you say yes, +1–2 h):** ITIL **Impact × Urgency → Priority matrix** for incidents (suggested priority, technician can override). Very common interview topic.
+### Open questions — resolved 2026-12-07
+1. **Lockout:** ✅ yes — auto-lock after 5 failures behind `ACCOUNT_LOCKOUT_ENABLED` (false on public deploys).
+2. **Technician permissions:** ✅ yes — TECH resets/unlocks USER-role accounts; role changes, disabling, access approvals ADMIN-only.
+3. **Impact × Urgency matrix:** ✅ yes — as the very last optional item (PHASES.md P2-6).
+4. *(Pending confirmation)* Placement of 4B (SLA editor + audit viewer), 5A, 5B (README), 5C as "MVP release" right after 4A.
 
 ### Installs
 All local (`npm install` in this folder); `npx` tools run temporarily. **No global installs.** I'll list each phase's packages before installing.
@@ -820,4 +823,5 @@ All local (`npm install` in this folder); `npx` tools run temporarily. **No glob
 |---|---|---|
 | 2026-12-06 | plan | Revision 1 created and committed (`7acf8c0`) |
 | 2026-12-06 | 0 (prep) | `.env` created with Neon URLs (gitignored via a temporary `.gitignore`); no packages installed, no app code |
+| 2026-12-07 | plan | **Decisions + PHASES.md:** built from scratch; Q1–Q3 yes (Q3 last); MVP cut line (see status header); new **2D preview deploy** after 2C; KB fixed to 12 titles (printer + spooler merged); README must state SLA clock not paused on hold; **schema now grows per phase** (`SoftwareInstall` → P2-3, `AccountRequest` → P2-2, impact/urgency → P2-6); **forced password change moved 1C → P2-1**; **account-request rules moved 1B → P2-2**; 3C split into P2-1 (user admin) + P2-2 (account requests); directory + departments CRUD → P2-4; extended docs → P2-5; seed = reset-style; estimate now ~70–89 h (MVP ~42–53 h) |
 | 2026-12-07 | plan | **Revision 2:** + Troubleshooting module (2C), enhanced assets & software inventory (3A), structured KB with ticket/case links and create-from-case (3B), Users & access management with account requests (3C, absorbs Rev-1 user admin from 4B), expanded dashboard (4A), departments in admin (4B), documentation split into its own phase (5B); schema changes in §2.7; RBAC matrix §3; dependency graph §4.1; estimate 35–45 h → 61–78 h |
