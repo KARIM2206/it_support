@@ -7,6 +7,56 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  USER
+  TECHNICIAN
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  DISABLED
+  LOCKED
+}
+
+enum AssetType {
+  LAPTOP
+  DESKTOP
+  PRINTER
+  SWITCH
+  ROUTER
+  AP
+  PHONE
+  OTHER
+}
+
+enum AssetStatus {
+  ACTIVE
+  UNDER_MAINTENANCE
+  RETIRED
+}
+
+enum TicketKind {
+  INCIDENT
+  REQUEST
+}
+
+enum RequestType {
+  PASSWORD_RESET
+  ACCOUNT_UNLOCK
+  ACCESS_REQUEST
+  SOFTWARE_INSTALL
+  HARDWARE_REQUEST
+  OTHER
+}
+
+enum Category {
+  NETWORK
+  HARDWARE
+  SOFTWARE
+  ACCOUNT
+}
+
 enum Priority {
   LOW
   MEDIUM
@@ -14,8 +64,275 @@ enum Priority {
   CRITICAL
 }
 
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  ON_HOLD
+  RESOLVED
+  CLOSED
+}
+
+enum Channel {
+  PORTAL
+  PHONE
+  EMAIL
+  WALK_IN
+}
+
+enum IssueType {
+  IP_CONFIGURATION
+  DNS
+  DHCP
+  DEFAULT_GATEWAY
+  NETWORK_CONNECTIVITY
+  WINDOWS_PERFORMANCE
+  PRINTER
+  ACCOUNT_ACCESS
+  OTHER
+}
+
+enum Shell {
+  CMD
+  POWERSHELL
+  NONE
+}
+
+enum StepResult {
+  PASS
+  FAIL
+  INFO
+}
+
+model Department {
+  id     String  @id @default(cuid())
+  name   String  @unique
+  users  User[]
+  assets Asset[]
+}
+
+model User {
+  id                 String        @id @default(cuid())
+  name               String
+  email              String        @unique
+  passwordHash       String
+  role               Role          @default(USER)
+  departmentId       String?
+  jobTitle           String?
+  status             AccountStatus @default(ACTIVE)
+  mustChangePassword Boolean       @default(false)
+  failedLoginCount   Int           @default(0)
+  lockedAt           DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime      @default(now())
+
+  department           Department?           @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  assignedAssets       Asset[]               @relation("AssignedAssets")
+  requestedTickets     Ticket[]              @relation("TicketRequester")
+  createdTickets       Ticket[]              @relation("TicketCreator")
+  assignedTickets      Ticket[]              @relation("TicketTechnician")
+  comments             Comment[]
+  troubleshootingCases TroubleshootingCase[] @relation("CaseTechnician")
+  diagnosticSteps      DiagnosticStep[]
+  kbArticles           KbArticle[]
+  ticketKbLinks        TicketKbLink[]
+  auditLogs            AuditLog[]
+
+  @@index([status])
+  @@index([departmentId])
+}
+
+model Asset {
+  id           String      @id @default(cuid())
+  assetTag     String      @unique
+  name         String
+  type         AssetType
+  manufacturer String?
+  model        String?
+  serial       String      @unique
+  osName       String?
+  osVersion    String?
+  cpu          String?
+  ramGb        Int?
+  storageGb    Int?
+  ipAddress    String?
+  macAddress   String?
+  assignedToId String?
+  departmentId String?
+  location     String?
+  purchaseDate DateTime?
+  warrantyEnd  DateTime?
+  status       AssetStatus @default(ACTIVE)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  assignedTo User?       @relation("AssignedAssets", fields: [assignedToId], references: [id], onDelete: SetNull)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  tickets    Ticket[]
+
+  @@index([warrantyEnd])
+  @@index([type, status])
+  @@index([assignedToId])
+  @@index([departmentId])
+}
+
+model Ticket {
+  id              Int          @id @default(autoincrement())
+  title           String
+  description     String
+  kind            TicketKind
+  requestType     RequestType?
+  category        Category
+  priority        Priority
+  status          TicketStatus @default(OPEN)
+  channel         Channel      @default(PORTAL)
+  requesterId     String
+  createdById     String
+  technicianId    String?
+  assetId         String?
+  createdAt       DateTime     @default(now())
+  firstResponseAt DateTime?
+  respondBy       DateTime
+  dueAt           DateTime
+  resolvedAt      DateTime?
+  resolutionNote  String?
+
+  requester           User                 @relation("TicketRequester", fields: [requesterId], references: [id], onDelete: Restrict)
+  createdBy           User                 @relation("TicketCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  technician          User?                @relation("TicketTechnician", fields: [technicianId], references: [id], onDelete: SetNull)
+  asset               Asset?               @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  comments            Comment[]
+  troubleshootingCase TroubleshootingCase?
+  kbLinks             TicketKbLink[]
+
+  @@index([status])
+  @@index([technicianId])
+  @@index([requesterId])
+  @@index([dueAt])
+  @@index([category])
+  @@index([priority])
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  ticketId   Int
+  authorId   String
+  body       String
+  isInternal Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId, createdAt])
+}
+
+model TroubleshootingCase {
+  id              String    @id @default(cuid())
+  ticketId        Int       @unique
+  technicianId    String
+  issueType       IssueType
+  reportedIssue   String
+  symptoms        String
+  rootCause       String?
+  solution        String?
+  resolutionNotes String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  solvedAt        DateTime?
+
+  ticket          Ticket           @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  technician      User             @relation("CaseTechnician", fields: [technicianId], references: [id], onDelete: Restrict)
+  steps           DiagnosticStep[]
+  derivedArticles KbArticle[]
+
+  @@index([issueType])
+  @@index([technicianId])
+}
+
+model DiagnosticStep {
+  id          String     @id @default(cuid())
+  caseId      String
+  order       Int
+  action      String
+  shell       Shell      @default(CMD)
+  command     String?
+  output      String?
+  result      StepResult @default(INFO)
+  finding     String
+  authorId    String
+  performedAt DateTime   @default(now())
+
+  troubleshootingCase TroubleshootingCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  author              User                @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([caseId, order])
+}
+
+model KbArticle {
+  id              String    @id @default(cuid())
+  title           String    @unique
+  category        Category
+  issueType       IssueType
+  problem         String
+  symptoms        String
+  possibleCauses  String
+  diagnosticSteps String
+  commands        Json
+  solution        String
+  tags            String[]
+  sourceCaseId    String?
+  createdById     String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sourceCase  TroubleshootingCase? @relation(fields: [sourceCaseId], references: [id], onDelete: SetNull)
+  createdBy   User                 @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  ticketLinks TicketKbLink[]
+
+  @@index([category])
+  @@index([issueType])
+}
+
+model TicketKbLink {
+  ticketId   Int
+  articleId  String
+  linkedById String
+  createdAt  DateTime @default(now())
+
+  ticket   Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  article  KbArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  linkedBy User      @relation(fields: [linkedById], references: [id], onDelete: Restrict)
+
+  @@id([ticketId, articleId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String
+  metadata  Json
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@index([userId])
+}
+
 model SlaPolicy {
   priority       Priority @id
   respondMinutes Int
   resolveMinutes Int
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  success   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
 }
