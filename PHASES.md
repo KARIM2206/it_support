@@ -3,7 +3,7 @@
 > Derived from **PLAN.md Revision 2** (still the single source of truth for architecture, data model, RBAC and decisions).
 > This file is the **execution checklist**: I tick boxes here *and* in PLAN.md at the end of every phase.
 >
-> **Status:** 🟡 Awaiting approval · **Current phase:** none · **Last updated:** 2026-12-07
+> **Status:** 🟢 Phase 0 complete (awaiting "continue" for Phase 1A) · **Current phase:** 0 · **Last updated:** 2026-12-09
 
 ---
 
@@ -134,19 +134,19 @@ npm run dev    # then open http://localhost:3000
 **Tasks**
 - [x] `git init`, commit `PLAN.md` (`7acf8c0`)
 - [x] `.env` with Neon `DATABASE_URL` (pooled) + `DIRECT_URL` (direct), gitignored
-- [ ] Scaffold with `npx create-next-app@latest` (TypeScript, App Router, Tailwind, ESLint, `src/`, alias `@/*`) in a temp subfolder `_scaffold`, move files to root, delete `_scaffold` (why: create-next-app refuses a folder that already contains `PLAN.md`)
-- [ ] Merge `.gitignore` (keep `.env*`, add `!.env.example`)
-- [ ] `tsconfig.json`: confirm `strict: true`, add `noUncheckedIndexedAccess: true`
-- [ ] Prettier (`.prettierrc`, `.prettierignore`) + `prettier-plugin-tailwindcss`; `eslint-config-prettier` in `eslint.config.mjs`
-- [ ] Scripts: `dev`, `build`, `start`, `lint`, `format`, `format:check`, `typecheck` (`tsc --noEmit`), `test` (`vitest run`), `test:watch`
-- [ ] `vitest.config.ts` (node env, `@/` alias) + `src/domain/__tests__/smoke.test.ts`
-- [ ] `npx prisma init`; datasource uses `DATABASE_URL` + `directUrl = DIRECT_URL` (or `prisma.config.ts` if the installed Prisma major requires it)
-- [ ] Minimal model `SlaPolicy` → migration `0_init_sla` (proves migrations work; the real schema comes in 1A)
-- [ ] `.env.example`: `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `AUTH_TRUST_HOST`, `ACCOUNT_LOCKOUT_ENABLED` (placeholders only)
-- [ ] `src/lib/db.ts`: Prisma singleton (why: Next.js hot reload would otherwise open a new connection pool on every change)
-- [ ] `src/app/api/health/route.ts`: `SELECT 1` through Prisma → `200 {status:"ok", db:"up", time}` or `503 {status:"error", db:"down"}`; errors are logged on the server, never sent to the client
-- [ ] Motion: `src/components/motion/config.ts` (durations `fast 0.15`, `base 0.25`, `slow 0.35`; ease-out `[0.22, 1, 0.36, 1]`), `variants.ts` (fadeIn, fadeUp, stagger), `MotionProvider.tsx` (`"use client"`, `LazyMotion features={domAnimation} strict` + `MotionConfig reducedMotion="user"`), `FadeIn.tsx`
-- [ ] `src/app/layout.tsx` wraps children in `MotionProvider`; `src/app/page.tsx` shows a simple landing with `FadeIn` and a health indicator link
+- [x] Scaffold with `npx create-next-app@latest` (TypeScript, App Router, Tailwind, ESLint, `src/`, alias `@/*`) in a temp subfolder `temp-scaffold`, move files to root, delete `temp-scaffold` (why: create-next-app refuses a folder that already contains `PLAN.md` and disallows `_` prefix)
+- [x] Merge `.gitignore` (keep `.env*`, add `!.env.example`, `/src/generated/prisma`)
+- [x] `tsconfig.json`: confirm `strict: true`, add `noUncheckedIndexedAccess: true`
+- [x] Prettier (`.prettierrc`, `.prettierignore`) + `prettier-plugin-tailwindcss`; `eslint-config-prettier` in `eslint.config.mjs`
+- [x] Scripts: `dev`, `build`, `start`, `lint`, `format`, `format:check`, `typecheck` (`tsc --noEmit`), `test` (`vitest run`), `test:watch`, `postinstall`
+- [x] `vitest.config.mts` (node env, `@/` alias) + `src/domain/__tests__/smoke.test.ts`
+- [x] `npx prisma init`; Prisma 7 uses `prisma7.config.ts` (`DIRECT_URL ?? DATABASE_URL`, stripping `channel_binding=require` for the Windows schema engine) + `@prisma/adapter-pg`
+- [x] Minimal model `SlaPolicy` → migration `20261209043934_0_init_sla` (proves migrations work; the real schema comes in 1A)
+- [x] `.env.example`: `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `AUTH_TRUST_HOST`, `ACCOUNT_LOCKOUT_ENABLED` (placeholders only)
+- [x] `src/lib/db.ts`: Prisma singleton (why: Next.js hot reload would otherwise open a new connection pool on every change)
+- [x] `src/app/api/health/route.ts`: `SELECT 1` through Prisma → `200 {status:"ok", db:"up", time}` or `503 {status:"error", db:"down"}`; errors are logged on the server, never sent to the client
+- [x] Motion: `src/components/motion/config.ts` (durations `fast 0.15`, `base 0.25`, `slow 0.35`; ease-out `[0.22, 1, 0.36, 1]`), `variants.ts` (fadeIn, fadeUp, stagger), `MotionProvider.tsx` (`"use client"`, `LazyMotion features={domAnimation} strict` + `MotionConfig reducedMotion="user"`), `FadeIn.tsx`
+- [x] `src/app/layout.tsx` wraps children in `MotionProvider`; `src/app/page.tsx` shows a simple landing with `FadeIn` and a health indicator link
 
 **Files:** `package.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.prettierrc`, `.prettierignore`, `.gitignore`, `.env.example`, `vitest.config.ts`, `prisma/schema.prisma`, `prisma/migrations/*_0_init_sla/`, `src/lib/db.ts`, `src/app/{layout,page}.tsx`, `src/app/globals.css`, `src/app/api/health/route.ts`, `src/components/motion/{config.ts,variants.ts,MotionProvider.tsx,FadeIn.tsx}`, `src/domain/__tests__/smoke.test.ts`
 

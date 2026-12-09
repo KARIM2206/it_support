@@ -1,0 +1,13 @@
+.next
+node_modules
+coverage
+out
+build
+prisma/migrations
+next-env.d.ts
+PLAN.md
+PHASES.md
+.agents
+.claude
+.windsurf
+skills-lock.json

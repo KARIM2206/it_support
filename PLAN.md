@@ -2,7 +2,7 @@
 
 > **Single source of truth.** After each phase: tick checkboxes, log deviations in the [Changelog](#10-changelog--deviations), and adjust later phases if needed.
 >
-> **Status:** ✅ Revision 2 approved (with decisions of 2026-12-07) · **Execution checklist:** [PHASES.md](PHASES.md) · **Current phase:** none (awaiting PHASES.md approval) · **Last updated:** 2026-12-07
+> **Status:** 🟢 Phase 0 complete (awaiting "continue" for Phase 1A) · **Execution checklist:** [PHASES.md](PHASES.md) · **Current phase:** 0 · **Last updated:** 2026-12-09
 >
 > **Decisions 2026-12-07:** built from scratch (no BugFlow code) · Q1 yes · Q2 yes · Q3 yes as the very last optional item · **MVP = 0, 1A, 1B, 1C, 2A, 2B, 2C, 2D (new preview deploy), 3A without SoftwareInstall, 3B, 4A** · everything else after the MVP release and only on confirmation. Phase-level details live in PHASES.md; deviations are logged in §10.
 
@@ -446,13 +446,13 @@ npm run dev        # http://localhost:3000
 
 - [x] `git init`, commit `PLAN.md` *(done — `7acf8c0`)*
 - [x] `.env` with Neon pooled `DATABASE_URL` + direct `DIRECT_URL` *(created, gitignored)*
-- [ ] Scaffold with `npx create-next-app@latest` (TS, App Router, Tailwind, ESLint, `src/`, `@/*`) into a temp subfolder, move files in, merge `.gitignore`
-- [ ] TS `strict` + `noUncheckedIndexedAccess`; Prettier + `prettier-plugin-tailwindcss` + `eslint-config-prettier`; scripts `lint`, `format`, `typecheck`, `test`
-- [ ] Vitest config + placeholder test
-- [ ] Prisma init; `.env.example` (`DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `ACCOUNT_LOCKOUT_ENABLED`); minimal first migration (`SlaPolicy`)
-- [ ] `src/lib/db.ts` Prisma singleton; `GET /api/health` → 200 `{status:"ok",db:"up"}` / 503 without stack traces
-- [ ] Install `motion`; `components/motion/{config,variants,MotionProvider,FadeIn}` with `LazyMotion` + `MotionConfig reducedMotion="user"`
-- [ ] Basic home page
+- [x] Scaffold with `npx create-next-app@latest` (TS, App Router, Tailwind, ESLint, `src/`, `@/*`) into a temp subfolder, move files in, merge `.gitignore`
+- [x] TS `strict` + `noUncheckedIndexedAccess`; Prettier + `prettier-plugin-tailwindcss` + `eslint-config-prettier`; scripts `lint`, `format`, `typecheck`, `test`
+- [x] Vitest config + placeholder test
+- [x] Prisma init; `.env.example` (`DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `ACCOUNT_LOCKOUT_ENABLED`); minimal first migration (`SlaPolicy`)
+- [x] `src/lib/db.ts` Prisma singleton; `GET /api/health` → 200 `{status:"ok",db:"up"}` / 503 without stack traces
+- [x] Install `motion`; `components/motion/{config,variants,MotionProvider,FadeIn}` with `LazyMotion` + `MotionConfig reducedMotion="user"`
+- [x] Basic home page
 
 **Deps:** scaffold deps, `@prisma/client`, `motion` · dev: `prisma`, `prettier`, `prettier-plugin-tailwindcss`, `eslint-config-prettier`, `vitest`, `tsx`
 **Done when:** home page renders; `/api/health` → `db: "up"`; lint/typecheck/test pass.
@@ -823,5 +823,6 @@ All local (`npm install` in this folder); `npx` tools run temporarily. **No glob
 |---|---|---|
 | 2026-12-06 | plan | Revision 1 created and committed (`7acf8c0`) |
 | 2026-12-06 | 0 (prep) | `.env` created with Neon URLs (gitignored via a temporary `.gitignore`); no packages installed, no app code |
+| 2026-12-09 | 0 | Completed Phase 0. Deviations: Prisma 7.10.1 uses `prisma7.config.ts` (stripping `channel_binding=require` for the Windows schema engine), `@prisma/adapter-pg` + `pg` + `dotenv`, and generated client in `src/generated/prisma` (gitignored). Next.js 16.5.0 enables `cacheComponents: true`, so `export const dynamic = "force-dynamic"` was omitted from `/api/health`. Vitest config uses `.mts` (`vitest.config.mts`) for native ESM loading. `@types/node` upgraded to `^24` to match Node 24 and Vitest 5. |
 | 2026-12-07 | plan | **Decisions + PHASES.md:** built from scratch; Q1–Q3 yes (Q3 last); MVP cut line (see status header); new **2D preview deploy** after 2C; KB fixed to 12 titles (printer + spooler merged); README must state SLA clock not paused on hold; **schema now grows per phase** (`SoftwareInstall` → P2-3, `AccountRequest` → P2-2, impact/urgency → P2-6); **forced password change moved 1C → P2-1**; **account-request rules moved 1B → P2-2**; 3C split into P2-1 (user admin) + P2-2 (account requests); directory + departments CRUD → P2-4; extended docs → P2-5; seed = reset-style; estimate now ~70–89 h (MVP ~42–53 h) |
 | 2026-12-07 | plan | **Revision 2:** + Troubleshooting module (2C), enhanced assets & software inventory (3A), structured KB with ticket/case links and create-from-case (3B), Users & access management with account requests (3C, absorbs Rev-1 user admin from 4B), expanded dashboard (4A), departments in admin (4B), documentation split into its own phase (5B); schema changes in §2.7; RBAC matrix §3; dependency graph §4.1; estimate 35–45 h → 61–78 h |
