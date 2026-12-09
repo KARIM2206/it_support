@@ -6,6 +6,7 @@ import { seedDepartments } from "./departments";
 import { seedUsers } from "./users";
 import { seedAssets } from "./assets";
 import { seedTickets } from "./tickets";
+import { seedTroubleshootingCases } from "./troubleshooting";
 
 async function main() {
   if (process.env.VERCEL_ENV === "production") {
@@ -49,7 +50,8 @@ async function main() {
     const departments = await seedDepartments(db);
     const users = await seedUsers(db, departments, now);
     const assets = await seedAssets(db, departments, users, now);
-    await seedTickets(db, users, assets, now);
+    const ticketIds = await seedTickets(db, users, assets, now);
+    await seedTroubleshootingCases(db, users, ticketIds, now);
 
     const [
       slaCount,
