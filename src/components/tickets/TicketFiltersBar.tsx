@@ -66,7 +66,12 @@ export function TicketFiltersBar({
                 className="pl-8"
               />
             </div>
-            <Button type="submit" variant="secondary" size="md" loading={isPending}>
+            <Button
+              type="submit"
+              variant="secondary"
+              size="md"
+              loading={isPending}
+            >
               Search
             </Button>
           </div>

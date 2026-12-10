@@ -59,8 +59,14 @@ export function Pagination({
       className="flex flex-wrap items-center justify-between gap-3 pt-4 text-xs text-zinc-600 dark:text-zinc-400"
     >
       <span>
-        Page <strong className="font-semibold text-zinc-900 dark:text-zinc-100">{page}</strong> of{" "}
-        <strong className="font-semibold text-zinc-900 dark:text-zinc-100">{totalPages}</strong>{" "}
+        Page{" "}
+        <strong className="font-semibold text-zinc-900 dark:text-zinc-100">
+          {page}
+        </strong>{" "}
+        of{" "}
+        <strong className="font-semibold text-zinc-900 dark:text-zinc-100">
+          {totalPages}
+        </strong>{" "}
         ({totalItems} items)
       </span>
       <div className="flex items-center gap-2">
@@ -98,7 +104,10 @@ export function TableSkeleton({ rows = 6 }: { rows?: number }) {
         <Skeleton className="h-4 w-48" />
       </div>
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="flex items-center justify-between gap-4 px-4 py-3.5">
+        <div
+          key={i}
+          className="flex items-center justify-between gap-4 px-4 py-3.5"
+        >
           <div className="space-y-1.5">
             <Skeleton className="h-4 w-64" />
             <Skeleton className="h-3 w-36" />

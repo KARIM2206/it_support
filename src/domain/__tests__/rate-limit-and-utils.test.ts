@@ -18,18 +18,12 @@ describe("rate-limit and ticket formatting helpers", () => {
 
     // Old attempt outside 15m window does not trigger limit
     expect(
-      isRateLimited(
-        [...fourRecent, new Date(now.getTime() - 16 * MIN)],
-        now
-      )
+      isRateLimited([...fourRecent, new Date(now.getTime() - 16 * MIN)], now)
     ).toBe(false);
 
     // 5th attempt inside window triggers limit
     expect(
-      isRateLimited(
-        [...fourRecent, new Date(now.getTime() - 15 * MIN)],
-        now
-      )
+      isRateLimited([...fourRecent, new Date(now.getTime() - 15 * MIN)], now)
     ).toBe(true);
   });
 

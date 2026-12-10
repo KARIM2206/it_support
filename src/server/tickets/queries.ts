@@ -297,7 +297,9 @@ export async function getTicketDetail(user: SessionUser, ticketId: number) {
       actorName: a.user?.name ?? "System",
       action: a.action,
       metadata:
-        a.metadata && typeof a.metadata === "object" && !Array.isArray(a.metadata)
+        a.metadata &&
+        typeof a.metadata === "object" &&
+        !Array.isArray(a.metadata)
           ? (a.metadata as Record<string, unknown>)
           : {},
       createdAt: a.createdAt,

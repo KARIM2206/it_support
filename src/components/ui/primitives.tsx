@@ -141,7 +141,11 @@ export function FieldError({
   return (
     <Collapse open={Boolean(message)}>
       {message ? (
-        <p id={id} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+        <p
+          id={id}
+          role="alert"
+          className="mt-1 text-xs text-red-600 dark:text-red-400"
+        >
           {message}
         </p>
       ) : null}

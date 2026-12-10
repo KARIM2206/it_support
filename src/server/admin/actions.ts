@@ -9,10 +9,7 @@ import {
 } from "@/domain/user-admin";
 import { db } from "@/lib/db";
 import { AppError, toActionError, type ActionResult } from "@/lib/errors";
-import {
-  requireActionPermission,
-  requireActionUser,
-} from "@/lib/session";
+import { requireActionPermission, requireActionUser } from "@/lib/session";
 import { writeAudit } from "@/server/audit";
 import { createUserSchema, slaPolicySchema } from "@/validation/admin";
 import { z } from "zod";
@@ -106,9 +103,13 @@ export async function createUserAction(
           err instanceof Prisma.PrismaClientKnownRequestError &&
           err.code === "P2002"
         ) {
-          throw new AppError("An account with this email already exists.", 400, {
-            email: ["Email is already registered."],
-          });
+          throw new AppError(
+            "An account with this email already exists.",
+            400,
+            {
+              email: ["Email is already registered."],
+            }
+          );
         }
         throw err;
       });

@@ -83,7 +83,8 @@ async function CaseReportContent({
           {c.ticket.asset ? (
             <span>
               Asset: {c.ticket.asset.assetTag} ({c.ticket.asset.name}
-              {c.ticket.asset.ipAddress ? ` · ${c.ticket.asset.ipAddress}` : ""})
+              {c.ticket.asset.ipAddress ? ` · ${c.ticket.asset.ipAddress}` : ""}
+              )
             </span>
           ) : null}
         </div>
@@ -144,7 +145,10 @@ async function CaseReportContent({
                   {s.output}
                 </pre>
               ) : null}
-              <p dir="auto" className="mt-2 text-xs text-zinc-700 dark:text-zinc-300">
+              <p
+                dir="auto"
+                className="mt-2 text-xs text-zinc-700 dark:text-zinc-300"
+              >
                 <strong>Finding:</strong> {s.finding}
               </p>
             </li>

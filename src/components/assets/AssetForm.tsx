@@ -73,16 +73,10 @@ export function AssetForm({
   );
   const [ipAddress, setIpAddress] = useState(initial?.ipAddress ?? "");
   const [macAddress, setMacAddress] = useState(initial?.macAddress ?? "");
-  const [assignedToId, setAssignedToId] = useState(
-    initial?.assignedToId ?? ""
-  );
-  const [departmentId, setDepartmentId] = useState(
-    initial?.departmentId ?? ""
-  );
+  const [assignedToId, setAssignedToId] = useState(initial?.assignedToId ?? "");
+  const [departmentId, setDepartmentId] = useState(initial?.departmentId ?? "");
   const [location, setLocation] = useState(initial?.location ?? "");
-  const [purchaseDate, setPurchaseDate] = useState(
-    initial?.purchaseDate ?? ""
-  );
+  const [purchaseDate, setPurchaseDate] = useState(initial?.purchaseDate ?? "");
   const [warrantyEnd, setWarrantyEnd] = useState(initial?.warrantyEnd ?? "");
   const [status, setStatus] = useState(initial?.status ?? "ACTIVE");
 

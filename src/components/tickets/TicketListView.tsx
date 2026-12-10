@@ -69,7 +69,10 @@ export function TicketListView({
                     className="transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40"
                   >
                     <td className="px-4 py-3 font-mono text-xs font-semibold whitespace-nowrap text-blue-600 dark:text-blue-400">
-                      <Link href={`/tickets/${t.id}`} className="hover:underline">
+                      <Link
+                        href={`/tickets/${t.id}`}
+                        className="hover:underline"
+                      >
                         {number}
                       </Link>
                     </td>
@@ -82,10 +85,7 @@ export function TicketListView({
                         {t.title}
                       </Link>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
-                        <KindBadge
-                          kind={t.kind}
-                          requestType={t.requestType}
-                        />
+                        <KindBadge kind={t.kind} requestType={t.requestType} />
                         <span>· {t.requester.name}</span>
                         {t.asset ? (
                           <span className="font-mono text-[11px] text-zinc-400">
@@ -110,7 +110,7 @@ export function TicketListView({
                       {t.technician ? (
                         t.technician.name
                       ) : (
-                        <span className="italic text-zinc-400">Unassigned</span>
+                        <span className="text-zinc-400 italic">Unassigned</span>
                       )}
                     </td>
                     <td

@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  averageResolutionMinutes,
-  formatDurationMinutes,
-} from "../metrics";
-import {
-  validateAccountStatusChange,
-  validateRoleChange,
-} from "../user-admin";
+import { averageResolutionMinutes, formatDurationMinutes } from "../metrics";
+import { validateAccountStatusChange, validateRoleChange } from "../user-admin";
 import { slaPolicySchema } from "@/validation/admin";
 
 describe("dashboard metrics, SLA policy validation, and user-admin guards", () => {

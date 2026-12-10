@@ -5,14 +5,7 @@ import type { DepartmentName } from "./departments";
 export const DEMO_PASSWORD = "Demo@12345";
 
 export type SeedUserKey =
-  | "admin"
-  | "tech1"
-  | "tech2"
-  | "user1"
-  | "user2"
-  | "user3"
-  | "user4"
-  | "user5";
+  "admin" | "tech1" | "tech2" | "user1" | "user2" | "user3" | "user4" | "user5";
 
 export interface SeededUser {
   id: string;

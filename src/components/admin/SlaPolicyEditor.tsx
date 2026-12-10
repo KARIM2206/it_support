@@ -45,9 +45,7 @@ function PolicyRow({ item }: { item: PolicyItem }) {
       </div>
 
       <div>
-        <Label htmlFor={`resp-${item.priority}`}>
-          First Response (min)
-        </Label>
+        <Label htmlFor={`resp-${item.priority}`}>First Response (min)</Label>
         <Input
           id={`resp-${item.priority}`}
           type="number"
@@ -62,9 +60,7 @@ function PolicyRow({ item }: { item: PolicyItem }) {
       </div>
 
       <div>
-        <Label htmlFor={`res-${item.priority}`}>
-          Target Resolution (min)
-        </Label>
+        <Label htmlFor={`res-${item.priority}`}>Target Resolution (min)</Label>
         <Input
           id={`res-${item.priority}`}
           type="number"

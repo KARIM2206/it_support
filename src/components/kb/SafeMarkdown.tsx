@@ -4,7 +4,10 @@ import rehypeSanitize from "rehype-sanitize";
 
 export function SafeMarkdown({ content }: { content: string }) {
   return (
-    <div dir="auto" className="space-y-2.5 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
+    <div
+      dir="auto"
+      className="space-y-2.5 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200"
+    >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeSanitize]}

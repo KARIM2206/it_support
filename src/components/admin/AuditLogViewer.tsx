@@ -175,7 +175,9 @@ export function AuditLogViewer({
                         </span>
                       </div>
                     ) : (
-                      <span className="italic text-zinc-400">System / Anonymous</span>
+                      <span className="text-zinc-400 italic">
+                        System / Anonymous
+                      </span>
                     )}
                   </td>
                   <td className="px-4 py-3 font-mono font-semibold text-zinc-800 dark:text-zinc-200">

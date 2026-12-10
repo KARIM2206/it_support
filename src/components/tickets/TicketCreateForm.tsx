@@ -132,8 +132,12 @@ export function TicketCreateForm({
               className="mt-1.5"
             >
               <option value="SOFTWARE_INSTALL">Software Installation</option>
-              <option value="HARDWARE_REQUEST">Hardware / Peripheral Request</option>
-              <option value="ACCESS_REQUEST">Folder / VPN / Application Access</option>
+              <option value="HARDWARE_REQUEST">
+                Hardware / Peripheral Request
+              </option>
+              <option value="ACCESS_REQUEST">
+                Folder / VPN / Application Access
+              </option>
               <option value="PASSWORD_RESET">Password Reset</option>
               <option value="ACCOUNT_UNLOCK">Account Unlock</option>
               <option value="OTHER">Other Service Request</option>
@@ -153,7 +157,10 @@ export function TicketCreateForm({
                 value={requesterId}
                 onChange={(e) => {
                   setRequesterId(e.target.value);
-                  if (e.target.value !== currentUserId && channel === "PORTAL") {
+                  if (
+                    e.target.value !== currentUserId &&
+                    channel === "PORTAL"
+                  ) {
                     setChannel("PHONE");
                   }
                 }}

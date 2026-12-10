@@ -84,8 +84,7 @@ export async function loginWithCredentials(input: {
 
     if (!passwordValid) {
       const nextFailures = user.failedLoginCount + 1;
-      const lockoutEnabled =
-        process.env.ACCOUNT_LOCKOUT_ENABLED !== "false";
+      const lockoutEnabled = process.env.ACCOUNT_LOCKOUT_ENABLED !== "false";
       const lockNow = lockoutEnabled && shouldLock(nextFailures);
 
       await db.$transaction(async (tx) => {
@@ -96,9 +95,7 @@ export async function loginWithCredentials(input: {
           where: { id: user.id },
           data: {
             failedLoginCount: nextFailures,
-            ...(lockNow
-              ? { status: "LOCKED", lockedAt: new Date() }
-              : {}),
+            ...(lockNow ? { status: "LOCKED", lockedAt: new Date() } : {}),
           },
         });
         await writeAudit(tx, {
@@ -114,7 +111,10 @@ export async function loginWithCredentials(input: {
             action: "ACCOUNT_LOCKED",
             entity: "User",
             entityId: user.id,
-            metadata: { reason: "consecutive_failed_logins", count: nextFailures },
+            metadata: {
+              reason: "consecutive_failed_logins",
+              count: nextFailures,
+            },
           });
         }
       });

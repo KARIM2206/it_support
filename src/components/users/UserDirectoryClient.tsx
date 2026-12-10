@@ -149,10 +149,7 @@ export function UserDirectoryClient({
         </div>
 
         {isAdmin ? (
-          <Button
-            type="button"
-            onClick={() => setCreateOpen(true)}
-          >
+          <Button type="button" onClick={() => setCreateOpen(true)}>
             <UserPlus className="h-4 w-4" aria-hidden="true" />
             Create User Account
           </Button>
@@ -186,7 +183,9 @@ export function UserDirectoryClient({
           <Select
             aria-label="Filter by role"
             value={filters.role ?? ""}
-            onChange={(e) => updateFilter({ role: e.target.value || undefined })}
+            onChange={(e) =>
+              updateFilter({ role: e.target.value || undefined })
+            }
           >
             <option value="">All Roles</option>
             <option value="ADMIN">Admin</option>
@@ -305,8 +304,8 @@ export function UserDirectoryClient({
                       ) : null}
                     </td>
                     <td className="px-4 py-3 font-mono text-zinc-600 dark:text-zinc-300">
-                      {u._count.assignedAssets} dev · {u._count.requestedTickets}{" "}
-                      tkt
+                      {u._count.assignedAssets} dev ·{" "}
+                      {u._count.requestedTickets} tkt
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-zinc-500">
                       {formatCairoDateTime(u.lastLoginAt)}
@@ -413,9 +412,7 @@ export function UserDirectoryClient({
                 id="new-user-role"
                 value={newRole}
                 onChange={(e) =>
-                  setNewRole(
-                    e.target.value as "USER" | "TECHNICIAN" | "ADMIN"
-                  )
+                  setNewRole(e.target.value as "USER" | "TECHNICIAN" | "ADMIN")
                 }
                 className="mt-1"
               >

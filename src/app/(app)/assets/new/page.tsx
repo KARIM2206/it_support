@@ -25,10 +25,7 @@ async function NewAssetContent() {
         </h1>
       </div>
 
-      <AssetForm
-        departments={options.departments}
-        users={options.users}
-      />
+      <AssetForm departments={options.departments} users={options.users} />
     </div>
   );
 }

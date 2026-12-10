@@ -1,9 +1,5 @@
 export type TicketStatusValue =
-  | "OPEN"
-  | "IN_PROGRESS"
-  | "ON_HOLD"
-  | "RESOLVED"
-  | "CLOSED";
+  "OPEN" | "IN_PROGRESS" | "ON_HOLD" | "RESOLVED" | "CLOSED";
 
 const TRANSITIONS: Record<TicketStatusValue, readonly TicketStatusValue[]> = {
   OPEN: ["IN_PROGRESS"],
@@ -26,9 +22,7 @@ export function canTransition(
   return TRANSITIONS[from].includes(to);
 }
 
-export type ValidationResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+export type ValidationResult = { ok: true } | { ok: false; reason: string };
 
 export function validateTransition(
   from: TicketStatusValue,

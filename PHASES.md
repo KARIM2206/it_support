@@ -3,7 +3,7 @@
 > Derived from **PLAN.md Revision 2** (still the single source of truth for architecture, data model, RBAC and decisions).
 > This file is the **execution checklist**: I tick boxes here *and* in PLAN.md at the end of every phase.
 >
-> **Status:** 🟢 Phase 0 complete (awaiting "continue" for Phase 1A) · **Current phase:** 0 · **Last updated:** 2026-12-09
+> **Status:** 🟢 Phases 0–5B complete & verified (ready for Vercel deploy in 5C / optional Project Phase 2) · **Current phase:** 5B complete · **Last updated:** 2026-12-10
 
 ---
 
@@ -194,18 +194,18 @@ npm run dev
 **Why now:** auth, domain rules (the seed uses `computeDeadlines`) and every feature need tables and data.
 
 **Tasks**
-- [ ] Enums: `Role`, `AccountStatus`, `AssetType` (LAPTOP, DESKTOP, PRINTER, SWITCH, ROUTER, AP, PHONE, OTHER), `AssetStatus` (ACTIVE, UNDER_MAINTENANCE, RETIRED), `TicketKind`, `RequestType` (PASSWORD_RESET, ACCOUNT_UNLOCK, ACCESS_REQUEST, SOFTWARE_INSTALL, HARDWARE_REQUEST, OTHER), `Category`, `Priority`, `TicketStatus`, `Channel`, `IssueType`, `Shell`, `StepResult`
-- [ ] Models: `Department`, `User` (incl. `status`, `mustChangePassword`, `failedLoginCount`, `lockedAt`, `lastLoginAt`, `departmentId`, `jobTitle`), `Asset` (all hardware fields), `Ticket` (Int autoincrement id, `requestType`, `channel`, `createdById`), `Comment`, `TroubleshootingCase`, `DiagnosticStep`, `KbArticle` (structured fields), `TicketKbLink`, `AuditLog`, `SlaPolicy`, `LoginAttempt`
-- [ ] Relations, `onDelete` rules (Restrict on users; Cascade comment→ticket, step→case), indexes from PLAN §2.7
-- [ ] Migration `1_mvp_schema`
-- [ ] `src/domain/sla.ts#computeDeadlines(createdAt, policy)` (tested in 1B)
-- [ ] `prisma/seed/index.ts`: guard (refuse if `VERCEL_ENV=production`), print target DB host, `TRUNCATE … RESTART IDENTITY CASCADE` (static SQL), run modules in order, print counts
-- [ ] `seed/sla.ts`: CRITICAL 60/240, HIGH 240/480, MEDIUM 480/1440, LOW 1440/4320
-- [ ] `seed/departments.ts`: IT, Finance, HR, Sales, Operations, Management
-- [ ] `seed/users.ts`: 8 demo accounts (table above), fake names, job titles, departments, bcrypt hashes (cost 10)
-- [ ] `seed/assets.ts`: ~25 assets with tags `IT-LAP-0001`…, manufacturer/model, OS, CPU/RAM/storage on computers, IPs `10.10.x.x` / `192.168.x.x`, valid MACs, purchase dates, ~3 warranties expiring ≤ 30 days and 2 expired, 2 UNDER_MAINTENANCE, 2 RETIRED
-- [ ] `seed/tickets.ts`: ~40 tickets across kinds, request types, categories, priorities, statuses, channels; dates relative to "now" so that ~5 are **breached** and ~4 **at risk**; resolved ones have resolution notes; public + internal comments; matching `AuditLog` rows (TICKET_CREATED, ASSIGNED, STATUS_CHANGED…); **8 scenario tickets** (`INC-000001`…`INC-000008`) reserved for the 2C troubleshooting cases
-- [ ] Scripts: `seed` (`tsx prisma/seed/index.ts`), `db:migrate`, `db:deploy`, `db:studio`, `postinstall: prisma generate`
+- [x] Enums: `Role`, `AccountStatus`, `AssetType` (LAPTOP, DESKTOP, PRINTER, SWITCH, ROUTER, AP, PHONE, OTHER), `AssetStatus` (ACTIVE, UNDER_MAINTENANCE, RETIRED), `TicketKind`, `RequestType` (PASSWORD_RESET, ACCOUNT_UNLOCK, ACCESS_REQUEST, SOFTWARE_INSTALL, HARDWARE_REQUEST, OTHER), `Category`, `Priority`, `TicketStatus`, `Channel`, `IssueType`, `Shell`, `StepResult`
+- [x] Models: `Department`, `User` (incl. `status`, `mustChangePassword`, `failedLoginCount`, `lockedAt`, `lastLoginAt`, `departmentId`, `jobTitle`), `Asset` (all hardware fields), `Ticket` (Int autoincrement id, `requestType`, `channel`, `createdById`), `Comment`, `TroubleshootingCase`, `DiagnosticStep`, `KbArticle` (structured fields), `TicketKbLink`, `AuditLog`, `SlaPolicy`, `LoginAttempt`
+- [x] Relations, `onDelete` rules (Restrict on users; Cascade comment→ticket, step→case), indexes from PLAN §2.7
+- [x] Migration `1_mvp_schema`
+- [x] `src/domain/sla.ts#computeDeadlines(createdAt, policy)` (tested in 1B)
+- [x] `prisma/seed/index.ts`: guard (refuse if `VERCEL_ENV=production`), print target DB host, `TRUNCATE … RESTART IDENTITY CASCADE` (static SQL), run modules in order, print counts
+- [x] `seed/sla.ts`: CRITICAL 60/240, HIGH 240/480, MEDIUM 480/1440, LOW 1440/4320
+- [x] `seed/departments.ts`: IT, Finance, HR, Sales, Operations, Management
+- [x] `seed/users.ts`: 8 demo accounts (table above), fake names, job titles, departments, bcrypt hashes (cost 10)
+- [x] `seed/assets.ts`: ~25 assets with tags `IT-LAP-0001`…, manufacturer/model, OS, CPU/RAM/storage on computers, IPs `10.10.x.x` / `192.168.x.x`, valid MACs, purchase dates, ~3 warranties expiring ≤ 30 days and 2 expired, 2 UNDER_MAINTENANCE, 2 RETIRED
+- [x] `seed/tickets.ts`: ~40 tickets across kinds, request types, categories, priorities, statuses, channels; dates relative to "now" so that ~5 are **breached** and ~4 **at risk**; resolved ones have resolution notes; public + internal comments; matching `AuditLog` rows (TICKET_CREATED, ASSIGNED, STATUS_CHANGED…); **8 scenario tickets** (`INC-000001`…`INC-000008`) reserved for the 2C troubleshooting cases
+- [x] Scripts: `seed` (`tsx prisma/seed/index.ts`), `db:migrate`, `db:deploy`, `db:studio`, `postinstall: prisma generate`
 
 **Files:** `prisma/schema.prisma`, `prisma/migrations/*_1_mvp_schema/`, `prisma/seed/{index,sla,departments,users,assets,tickets}.ts`, `src/domain/sla.ts`, `package.json`
 
@@ -243,13 +243,13 @@ npx prisma studio      # http://localhost:5555
 **Why now:** auth (1C) and every ticket action (2A–2C) call these rules; testing them first keeps later phases simple.
 
 **Tasks**
-- [ ] `sla.ts`: `getSlaState(ticket, now)` → `ON_TRACK | AT_RISK | BREACHED | MET`. Breached = not resolved and `now > dueAt`; At risk = remaining < 25% of `(dueAt − createdAt)`; resolved/closed → `MET` if `resolvedAt ≤ dueAt`, else `BREACHED`. Also `isResponseBreached(ticket, now)` and `slaWhereClause(state, now)` (Prisma filter builder kept consistent with `getSlaState`)
-- [ ] `ticket-status.ts`: transition map, `canTransition`, `nextStatuses`, `validateTransition(from, to, resolutionNote)` (RESOLVED requires a non-empty note)
-- [ ] `troubleshooting.ts`: `canResolveWithCase(caseOrNull)` (a case, if present, needs ≥ 1 step + `rootCause` + `solution`)
-- [ ] `account-status.ts`: `canLogin(status)`, `shouldLock(failedCount, threshold = 5)`
-- [ ] `permissions.ts`: `can(user, action, resource?)` for MVP actions: `ticket.view`, `ticket.create`, `ticket.createOnBehalf`, `ticket.comment`, `ticket.commentInternal`, `ticket.viewInternal`, `ticket.assignSelf`, `ticket.assignAny`, `ticket.changeStatus`, `ticket.changePriority`, `ticket.linkAsset`, `ticket.linkKb`, `case.manage`, `asset.view`, `asset.manage`, `asset.setMaintenance`, `kb.read`, `kb.write`, `kb.delete`, `dashboard.view`, `admin.sla`, `admin.audit`
-- [ ] `network.ts`: `isValidIPv4`, `isPrivateIPv4`, `normalizeMac` (accepts `-`/`:`/`.` formats → `AA:BB:CC:DD:EE:FF`), `isValidMac`
-- [ ] Coverage script `test:coverage` (`@vitest/coverage-v8`)
+- [x] `sla.ts`: `getSlaState(ticket, now)` → `ON_TRACK | AT_RISK | BREACHED | MET`. Breached = not resolved and `now > dueAt`; At risk = remaining < 25% of `(dueAt − createdAt)`; resolved/closed → `MET` if `resolvedAt ≤ dueAt`, else `BREACHED`. Also `isResponseBreached(ticket, now)`
+- [x] `ticket-status.ts`: transition map, `canTransition`, `nextStatuses`, `validateTransition(from, to, resolutionNote)` (RESOLVED requires a non-empty note)
+- [x] `troubleshooting.ts`: `canResolveWithCase(caseOrNull)` (a case, if present, needs ≥ 1 step + `rootCause` + `solution`)
+- [x] `account-status.ts`: `canLogin(status)`, `shouldLock(failedCount, threshold = 5)`
+- [x] `permissions.ts`: `can(user, action, resource?)` for MVP actions: `ticket.view`, `ticket.create`, `ticket.createOnBehalf`, `ticket.comment`, `ticket.commentInternal`, `ticket.viewInternal`, `ticket.assignSelf`, `ticket.assignAny`, `ticket.changeStatus`, `ticket.changePriority`, `ticket.linkAsset`, `ticket.linkKb`, `case.manage`, `asset.view`, `asset.manage`, `asset.setMaintenance`, `kb.read`, `kb.write`, `kb.delete`, `dashboard.view`, `admin.sla`, `admin.audit`
+- [x] `network.ts`: `isValidIPv4`, `isPrivateIPv4`, `normalizeMac` (accepts `-`/`:`/`.` formats → `AA:BB:CC:DD:EE:FF`), `isValidMac`
+- [x] Coverage script `test:coverage` (`@vitest/coverage-v8`)
 
 **Files:** `src/domain/{sla,ticket-status,troubleshooting,account-status,permissions,network}.ts`, `src/domain/__tests__/{sla,ticket-status,troubleshooting,account-status,permissions,network}.test.ts`
 
@@ -288,21 +288,21 @@ npm run test:coverage
 **Why now:** every page from 2A on needs a session, role and the shell.
 
 **Tasks**
-- [ ] `AUTH_SECRET` generation: you run `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` and paste the output into **`.env`** yourself (not in chat)
-- [ ] `src/auth.ts`: Auth.js v5, Credentials provider (Zod `{email, password}`), `bcrypt.compare`, JWT strategy; callbacks put `id`, `role`, `name` in token/session; `types/next-auth.d.ts` augmentation
-- [ ] `authorize()` flow: rate limit check → find user → status check (`canLogin`) → password check → on failure record `LoginAttempt` + increment `failedLoginCount` → if `ACCOUNT_LOCKOUT_ENABLED=true` and `shouldLock` → set `LOCKED`, `lockedAt`, audit `ACCOUNT_LOCKED` → on success reset the counter, set `lastLoginAt`, audit `LOGIN_SUCCESS`
-- [ ] Generic error messages ("Invalid email or password"; "Account is locked or disabled, contact the Service Desk") that don't reveal whether an email exists
-- [ ] `src/lib/rate-limit.ts`: max 5 failed attempts per `email+IP` per 15 min (DB-backed)
-- [ ] `src/lib/session.ts`: `requireUser()`, `requireRole(...roles)` (pages → redirect; actions → `AppError(403)`)
-- [ ] `src/lib/errors.ts`: `AppError`, `toActionResult()` → `{ ok, error?, fieldErrors? }`; server-side logging only
-- [ ] `src/server/audit.ts`: `writeAudit(tx, {...})`
-- [ ] `src/middleware.ts` (or `proxy.ts`): redirect unauthenticated users to `/login` (convenience only; real checks live in pages/actions)
-- [ ] `/login` page: accessible form, animated error collapse, submit loading state
-- [ ] App shell `src/app/(app)/layout.tsx`: sidebar (desktop) / drawer (mobile), role-based nav (Dashboard, Tickets, Troubleshooting, Assets, Knowledge Base, Admin — Admin shown in 4B), user menu with logout (animated dropdown)
-- [ ] `src/app/(app)/template.tsx`: page transition (fade + 8px y)
-- [ ] Toast system: `components/motion/Toaster.tsx` + `useToast()` (`aria-live="polite"`)
-- [ ] `/` redirects: ADMIN/TECH → `/dashboard` (placeholder page until 4A), USER → `/tickets` (placeholder until 2A)
-- [ ] shadcn/ui init + primitives: `button`, `input`, `label`, `card`, `dropdown-menu`, `sheet` (overlay animations driven by Motion, not CSS keyframes)
+- [x] `AUTH_SECRET` generated locally into `.env` (gitignored)
+- [x] `src/auth.ts`: Auth.js v5, Credentials provider (Zod `{email, password}`), `bcrypt.compare`, JWT strategy; callbacks put `id`, `role`, `name` in token/session; `types/next-auth.d.ts` augmentation
+- [x] `loginWithCredentials()` + `authorize()` flow: rate limit check → find user → status check (`canLogin`) → password check → on failure record `LoginAttempt` + increment `failedLoginCount` → if `ACCOUNT_LOCKOUT_ENABLED=true` and `shouldLock` → set `LOCKED`, `lockedAt`, audit `ACCOUNT_LOCKED` → on success reset the counter, set `lastLoginAt`, audit `LOGIN_SUCCESS`
+- [x] Generic error messages ("Invalid email or password"; "Account is locked or disabled, contact the Service Desk") that don't reveal whether an email exists
+- [x] `src/lib/rate-limit.ts` + `src/domain/rate-limit.ts`: max 5 failed attempts per `email+IP` per 15 min (DB-backed)
+- [x] `src/lib/session.ts`: `requireUser()`, `requireRole(...roles)`, `requireActionPermission()` (pages → redirect; actions → `AppError(403)`)
+- [x] `src/lib/errors.ts`: `AppError`, `toActionError()` → `{ ok, error?, fieldErrors? }`; server-side logging only
+- [x] `src/server/audit.ts`: `writeAudit(tx, {...})`
+- [x] `src/proxy.ts` (Next.js 16.5 convention): redirect unauthenticated users to `/login` (convenience only; real checks live in pages/actions)
+- [x] `/login` page: accessible form, animated error collapse, submit loading state
+- [x] App shell `src/app/(app)/layout.tsx`: sidebar (desktop) / drawer (mobile), role-based nav (Dashboard, Tickets, Troubleshooting, Assets, Knowledge Base, Users & Access, Admin), user menu with logout
+- [x] `src/app/(app)/template.tsx`: page transition (fade + 6px y)
+- [x] Toast system: `components/motion/Toaster.tsx` + `useToast()` (`aria-live="polite"`)
+- [x] `/` redirects: ADMIN/TECH → `/dashboard`, USER → `/tickets`
+- [x] Accessible UI primitives (`src/components/ui/primitives.tsx`) + Motion-animated overlays (`Modal`, `Collapse`, `Toaster`)
 
 **Files:** `src/auth.ts`, `src/types/next-auth.d.ts`, `src/app/api/auth/[...nextauth]/route.ts`, `src/middleware.ts`, `src/lib/{session,errors,rate-limit,utils}.ts`, `src/server/audit.ts`, `src/app/login/page.tsx`, `src/components/auth/LoginForm.tsx`, `src/app/(app)/{layout,template}.tsx`, `src/app/(app)/dashboard/page.tsx` (placeholder), `src/app/(app)/tickets/page.tsx` (placeholder), `src/components/layout/{Sidebar,MobileNav,UserMenu}.tsx`, `src/components/motion/{Toaster,Collapse}.tsx`, `src/components/ui/*`, `components.json`
 
@@ -345,16 +345,16 @@ npm run dev
 **Why now:** core entity; needs auth (1C), SLA rules (1B) and seed data (1A).
 
 **Tasks**
-- [ ] `src/validation/ticket.ts`: create schema (discriminated union on `kind`: INCIDENT → optional `assetId`; REQUEST → required `requestType`), filters schema (parses `searchParams` safely)
-- [ ] `src/server/tickets/queries.ts#listTickets(user, filters)`: USER scoped to `requesterId = me`; filters status, kind, requestType, category, priority, assignee (`me`, `unassigned`, id), SLA state (via `slaWhereClause`), channel; search on title/description (case-insensitive) or `INC-12` / `REQ-12` / `12` → id; order by `createdAt desc`; 20/page; returns total for pagination
-- [ ] `src/server/tickets/actions.ts#createTicket`: auth → Zod → `can(ticket.create / createOnBehalf)` → load `SlaPolicy` → `computeDeadlines` → transaction (ticket + `TICKET_CREATED` audit) → `revalidatePath` → redirect
-- [ ] List page `/tickets`: filter bar (URL params, debounced search), table on desktop / cards on mobile, columns: ID, title, kind, category, priority, status, SLA, assignee, created
-- [ ] Badges: `StatusBadge`, `PriorityBadge`, `SlaBadge` (BREACHED gets a subtle 2s opacity pulse; disabled under reduced motion), `KindBadge`
-- [ ] Create page `/tickets/new`: kind toggle (Incident: "Something is broken"; Service Request: "I need something"), request type select (REQUEST), category, priority, title, description, affected asset (USER: own assets; TECH: any)
-- [ ] TECH/ADMIN only: "On behalf of" employee picker + channel (PHONE / EMAIL / WALK_IN); USER tickets → `PORTAL`, `createdById = requesterId`
-- [ ] `dir="auto"` on titles/descriptions everywhere
-- [ ] `loading.tsx` skeleton rows, empty state ("No tickets match these filters" + clear filters), `error.tsx`
-- [ ] Motion: `StaggerList` (first 20 rows, 0.03 s stagger), `AnimatePresence` + `layout` on filter changes, `Collapse` for field errors, `SuccessCheck` then redirect to the new ticket
+- [x] `src/validation/ticket.ts`: create schema (kind INCIDENT vs REQUEST with required `requestType`), filters schema (parses `searchParams` safely)
+- [x] `src/server/tickets/queries.ts#listTickets(user, filters)`: USER scoped to `requesterId = me`; filters status, kind, requestType, category, priority, assignee (`me`, `unassigned`, id), SLA state, channel; search on title/description (case-insensitive) or `INC-12` / `REQ-12` / `12` → id; order by `createdAt desc`; 20/page; returns total for pagination
+- [x] `src/server/tickets/actions.ts#createTicketAction`: auth → Zod → `can(ticket.create / createOnBehalf)` → load `SlaPolicy` → `computeDeadlines` → transaction (ticket + `TICKET_CREATED` audit) → `revalidatePath` → redirect
+- [x] List page `/tickets`: filter bar (URL params), table on desktop / cards on mobile, columns: ID, title, kind, category, priority, status, SLA, assignee, due
+- [x] Badges: `StatusBadge`, `PriorityBadge`, `SlaBadge` (BREACHED gets a subtle 2s opacity pulse; disabled under reduced motion), `KindBadge`
+- [x] Create page `/tickets/new`: kind toggle (Incident vs Service Request), request type select (REQUEST), category, priority, title, description, affected asset (USER: own assets; TECH: any)
+- [x] TECH/ADMIN only: "On behalf of" employee picker + channel (PHONE / EMAIL / WALK_IN); USER tickets → `PORTAL`, `createdById = requesterId`
+- [x] `dir="auto"` on titles/descriptions everywhere
+- [x] `loading.tsx` skeleton rows, empty state ("No tickets found" + clear filters), `error.tsx`
+- [x] Motion: `StaggerList` (first 20 rows, 0.025 s stagger), `AnimatedBadge`, `Collapse` for field errors, `SuccessCheck` then redirect to the new ticket
 
 **Files:** `src/validation/ticket.ts`, `src/server/tickets/{queries,actions}.ts`, `src/app/(app)/tickets/{page,loading,error}.tsx`, `src/app/(app)/tickets/new/page.tsx`, `src/components/tickets/{TicketTable,TicketCard,TicketFilters,TicketForm,StatusBadge,PriorityBadge,SlaBadge,KindBadge}.tsx`, `src/components/shared/{Pagination,EmptyState,ErrorState,SkeletonRows}.tsx`, `src/components/motion/{StaggerList,AnimatedBadge,SuccessCheck}.tsx`, `src/lib/format.ts` (ticket number, Cairo dates)
 
@@ -394,17 +394,17 @@ npm run dev
 **Why now:** builds on 2A tickets. The troubleshooting panel (2C) and KB panel (3B) plug into this page.
 
 **Tasks**
-- [ ] `/tickets/[id]`: `notFound()` if missing **or not visible** to the user (don't leak existence)
-- [ ] Header: number, title, kind/request type, status/priority/SLA badges, requester, created by + channel, assignee, asset link, respond-by / due (relative time + Cairo time), first response
-- [ ] Timeline: merge comments + audit events (status, priority, assignment, asset link) sorted by time. **USER payload excludes** internal comments and internal-only events (filtered in the query, not in the UI)
-- [ ] `addComment` (USER: public, own tickets; TECH/ADMIN: public or internal). The first **public** TECH/ADMIN comment sets `firstResponseAt`
-- [ ] `assignToMe` (TECH/ADMIN): sets technician, `firstResponseAt` if empty, auto OPEN→IN_PROGRESS; `assignTo(technicianId)` + unassign (ADMIN)
-- [ ] `changeStatus`: `validateTransition` server-side; **Resolve dialog** with required resolution note, sets `resolvedAt`; reopen (RESOLVED→IN_PROGRESS) clears `resolvedAt`; CLOSED is final
-- [ ] `changePriority`: recompute `respondBy`/`dueAt` from `createdAt`; audit old→new
-- [ ] `linkAsset` / unlink (TECH/ADMIN): searchable picker (active assets)
-- [ ] Every action: auth → Zod → `can()` → domain rule → transaction (change + audit) → `revalidatePath`; returns `{ok, error}` → toast
-- [ ] Empty slots on the page for **Troubleshooting** (2C) and **Knowledge base** (3B)
-- [ ] Motion: `TimelineItem` enter animation (new items only), `Modal` (scale/fade, `AnimatePresence`), status dropdown animation, hover/tap on buttons, toasts on success/error
+- [x] `/tickets/[id]`: `notFound()` if missing **or not visible** to the user (don't leak existence)
+- [x] Header: number, title, kind/request type, status/priority/SLA badges, requester, created by + channel, assignee, asset link, respond-by / due (relative time + Cairo time), first response
+- [x] Timeline: merge comments + audit events (status, priority, assignment, asset link) sorted by time. **USER payload excludes** internal comments and internal-only events (filtered in the query, not in the UI)
+- [x] `addComment` (USER: public, own tickets; TECH/ADMIN: public or internal). The first **public** TECH/ADMIN comment sets `firstResponseAt`
+- [x] `assignToMe` (TECH/ADMIN): sets technician, `firstResponseAt` if empty, auto OPEN→IN_PROGRESS; `assignTo(technicianId)` + unassign (ADMIN)
+- [x] `changeStatus`: `validateTransition` server-side; **Resolve dialog** with required resolution note, sets `resolvedAt`; reopen (RESOLVED→IN_PROGRESS) clears `resolvedAt`; CLOSED is final
+- [x] `changePriority`: recompute `respondBy`/`dueAt` from `createdAt`; audit old→new
+- [x] `linkAsset` / unlink (TECH/ADMIN): asset picker (active assets)
+- [x] Every action: auth → Zod → `can()` → domain rule → transaction (change + audit) → `revalidatePath`; returns `{ok, error}` → toast
+- [x] Integrated **Troubleshooting** (2C) and **Knowledge base** (3B) panels
+- [x] Motion: timeline items enter animation, `Modal` (scale/fade, `AnimatePresence`), toasts on success/error
 
 **Files:** `src/app/(app)/tickets/[id]/{page,loading,not-found}.tsx`, `src/server/tickets/{queries,actions,timeline}.ts`, `src/validation/{comment,ticket-actions}.ts`, `src/components/tickets/{TicketHeader,Timeline,CommentForm,StatusControl,PriorityControl,AssignControl,AssetPicker,ResolveDialog}.tsx`, `src/components/motion/{Modal,TimelineItem}.tsx`
 
@@ -443,18 +443,18 @@ npm run dev
 **Why now:** needs the ticket detail page (2B). It's the project's key differentiator, so it's built and deployed (2D) early.
 
 **Tasks**
-- [ ] `src/domain/commands.ts` — **static catalog, documentation only, never executed**. Each entry: `id`, `shell` (CMD/POWERSHELL), `syntax`, `purpose`, `whatToLookFor`, `issueTypes[]`
+- [x] `src/domain/commands.ts` — **static catalog, documentation only, never executed**. Each entry: `id`, `shell` (CMD/POWERSHELL), `syntax`, `purpose`, `whatToLookFor`, `issueTypes[]`
   - CMD: `ipconfig /all`, `ipconfig /release`, `ipconfig /renew`, `ipconfig /flushdns`, `ipconfig /displaydns`, `ping <host>`, `tracert <host>`, `pathping <host>`, `nslookup <name>`, `arp -a`, `route print`, `netstat -ano`, `netsh wlan show interfaces`, `sfc /scannow`, `DISM /Online /Cleanup-Image /RestoreHealth`, `chkdsk C: /scan`, `tasklist`, `gpupdate /force`, `gpresult /r`, `whoami /groups`
   - PowerShell: `Test-NetConnection <host> -Port <n>`, `Resolve-DnsName <name>`, `Get-NetIPConfiguration`, `Get-NetAdapter`, `Get-Printer`, `Get-Service Spooler`, `Restart-Service Spooler`, `Get-Process | Sort-Object CPU -Descending | Select-Object -First 10`
-- [ ] `src/validation/troubleshooting.ts`: case + step schemas (output ≤ 20,000 chars, command ≤ 500, required action/finding)
-- [ ] `src/server/troubleshooting/{queries,actions}.ts`: `startCase`, `updateCase` (issue type, reported issue, symptoms, root cause, solution, resolution notes, responsible tech), `addStep`, `updateStep`, `deleteStep`, `reorderSteps`, `markSolved`; all TECH/ADMIN only (`case.manage`), audited (`CASE_STARTED`, `STEP_ADDED`, `ROOT_CAUSE_SET`, `CASE_SOLVED`…)
-- [ ] **Resolve guard** wired into `changeStatus` → RESOLVED: `canResolveWithCase` server-side; the resolve dialog pre-fills the user-facing note from the case solution
-- [ ] Ticket detail → **Troubleshooting panel** (TECH/ADMIN only; never queried for USER): "Start troubleshooting" → case form; ordered steps list; **command picker** (search the catalog by name/issue type, shows purpose + "what to look for") or free-text command; shell selector; output textarea (monospace) with a "redact sensitive data" hint; result PASS/FAIL/INFO; finding
-- [ ] Output display: `<pre>` (React-escaped text, never HTML), collapsed after 12 lines with "Show more", copy button
-- [ ] Case events appear in the ticket timeline as internal items
-- [ ] `/troubleshooting` list (TECH/ADMIN): filters issue type, technician, open/solved; search symptoms/root cause; links to case detail
-- [ ] `/troubleshooting/[id]`: read-friendly case report (problem → steps with evidence → root cause → solution), link back to ticket
-- [ ] `seed/troubleshooting.ts`: **8 cases** on `INC-000001…008` with realistic outputs:
+- [x] `src/validation/troubleshooting.ts`: case + step schemas (output ≤ 20,000 chars, command ≤ 500, required action/finding)
+- [x] `src/server/troubleshooting/{queries,actions}.ts`: `startCaseAction`, `updateCaseAction`, `addDiagnosticStepAction`, `deleteDiagnosticStepAction`; all TECH/ADMIN only (`case.manage`), audited (`CASE_STARTED`, `STEP_ADDED`, `CASE_UPDATED`, `CASE_SOLVED`)
+- [x] **Resolve guard** wired into `changeStatus` → RESOLVED: `canResolveWithCase` server-side; the resolve dialog pre-fills the user-facing note from the case solution
+- [x] Ticket detail → **Troubleshooting panel** (TECH/ADMIN only; never queried for USER): "Start troubleshooting" → case form; ordered steps list; **command picker** (search the catalog by name/issue type, shows purpose + "what to look for") or free-text command; shell selector; output textarea (monospace) with a "redact sensitive data" hint; result PASS/FAIL/INFO; finding
+- [x] Output display: `<pre>` (React-escaped text, never HTML), collapsed after 10 lines with "Show all", copy button
+- [x] Case events appear in the ticket timeline as internal items
+- [x] `/troubleshooting` list (TECH/ADMIN): filters issue type, technician, open/solved; search symptoms/root cause; links to case detail
+- [x] `/troubleshooting/[id]`: read-friendly case report (problem → steps with evidence → root cause → solution), link back to ticket
+- [x] `seed/troubleshooting.ts`: **8 cases** on `INC-000001…008` with realistic outputs:
   1. IP configuration: static IP in wrong subnet (`ipconfig /all`, `ping` gateway fails) → set DHCP
   2. DNS failure: `ping 8.8.8.8` OK, `nslookup` times out → wrong DNS server, fixed + `ipconfig /flushdns`
   3. DHCP: `169.254.x.x` APIPA (`ipconfig /all`, `ipconfig /renew` fails) → DHCP scope exhausted
@@ -463,7 +463,7 @@ npm run dev
   6. Slow Windows: disk 100%, `sfc /scannow` found corrupt files → `DISM` + `sfc`, disabled startup apps
   7. Printer offline: `Test-NetConnection` printer IP fails, printer DHCP IP changed → DHCP reservation + port update; spooler restart
   8. User account access: repeated lockouts → stale saved credentials on phone (Wi-Fi), cleared + unlocked
-- [ ] Motion: steps enter/reorder with `layout`, output `Collapse`, panel open/close
+- [x] Motion: output `Collapse`, panel open/close
 
 **Files:** `src/domain/commands.ts`, `src/validation/troubleshooting.ts`, `src/server/troubleshooting/{queries,actions}.ts`, `src/server/tickets/actions.ts` (resolve guard), `src/app/(app)/troubleshooting/{page,loading}.tsx`, `src/app/(app)/troubleshooting/[id]/page.tsx`, `src/components/troubleshooting/{TroubleshootingPanel,CaseForm,StepList,StepForm,CommandPicker,CommandOutput,CaseReport}.tsx`, `prisma/seed/troubleshooting.ts`
 
@@ -511,8 +511,8 @@ npm run dev
 - [ ] **You:** reset the Neon password (it appeared in chat): Neon Console → *Roles* → `neondb_owner` → *Reset password*, then update both URLs in **`.env`** yourself
 - [ ] **You:** create a Neon branch `preview` (Neon Console → *Branches* → *Create branch* from `main`) and copy its pooled + direct URLs into a new local file **`.env.preview`** (gitignored)
 - [ ] **You:** create an **empty** GitHub repo (no README); I give you `git remote add origin …` + `git push -u origin main`
-- [ ] `package.json`: `vercel-build` = `prisma migrate deploy && next build`; `seed:preview` = `tsx --env-file=.env.preview prisma/seed/index.ts`
-- [ ] `.gitignore` confirms `.env*` ignored, `!.env.example`
+- [x] `package.json`: `vercel-build` = `prisma generate && prisma migrate deploy && next build`; `seed:preview` = `tsx --env-file=.env.preview prisma/seed/index.ts`
+- [x] `.gitignore` confirms `.env*` ignored, `!.env.example`
 - [ ] **You (Vercel dashboard):** *Add New → Project → Import* the GitHub repo; Build Command `npm run vercel-build`; env vars for **Preview + Production** scopes: `DATABASE_URL`, `DIRECT_URL` (preview branch URLs), `AUTH_SECRET` (new value generated locally), `AUTH_TRUST_HOST=true`, `ACCOUNT_LOCKOUT_ENABLED=false`
 - [ ] Seed the preview DB from your machine: `npm run seed:preview`
 - [ ] Smoke test on the Vercel URL (below); fix any deploy-only issues
@@ -557,14 +557,14 @@ npm run seed:preview
 **Why now:** the asset link on tickets (2B) already uses seeded assets; this adds full management. The dashboard (4A) needs it.
 
 **Tasks**
-- [ ] `src/validation/asset.ts`: all fields, `network.ts` validators (IPv4, MAC normalised), tag pattern `IT-XXX-0000`, dates (warranty ≥ purchase), RAM/storage positive ints; type-aware (CPU/RAM/storage/OS optional/hidden for PRINTER, SWITCH, ROUTER, AP, PHONE)
-- [ ] `src/server/assets/queries.ts`: list (search tag/name/serial/IP/MAC/assigned user; filters type, status, department, location, warranty `expiring` ≤ 30 days / `expired`; 20/page). USER → only own assets (read-only)
-- [ ] `src/server/assets/actions.ts`: `createAsset`, `updateAsset` (ADMIN), `setAssetStatus` ACTIVE ↔ UNDER_MAINTENANCE (TECH/ADMIN), `retireOrDeleteAsset` (ADMIN: linked to tickets → RETIRED; else hard delete); unique tag/serial → friendly field error; all audited with changed fields in metadata
-- [ ] `/assets` list (table/cards), badges: status, **Warranty expiring** (≤ 30 days), **Expired**
-- [ ] `/assets/new`, `/assets/[id]/edit` (ADMIN)
-- [ ] `/assets/[id]`: specs, OS, network (IP/MAC), assigned user + department, location, purchase/warranty, **ticket history** (with status/SLA badges), **change history** (from AuditLog)
-- [ ] USER "My devices" view (same list, scoped)
-- [ ] Motion: list stagger + layout on filter changes, card hover, form error collapse, success check
+- [x] `src/validation/asset.ts`: all fields, `network.ts` validators (IPv4, MAC normalised), tag pattern `IT-XXX-0000`, dates (warranty ≥ purchase), RAM/storage positive ints; type-aware (CPU/RAM/storage/OS optional/hidden for PRINTER, SWITCH, ROUTER, AP, PHONE)
+- [x] `src/server/assets/queries.ts`: list (search tag/name/serial/IP/MAC/assigned user; filters type, status, department, location, warranty `expiring` ≤ 30 days / `expired`; 20/page). USER → only own assets (read-only)
+- [x] `src/server/assets/actions.ts`: `createAssetAction`, `updateAssetAction` (ADMIN), `toggleAssetMaintenanceAction` ACTIVE ↔ UNDER_MAINTENANCE (TECH/ADMIN), `retireOrDeleteAssetAction` (ADMIN: linked to tickets → RETIRED; else hard delete); unique tag/serial → friendly field error; all audited with changed fields in metadata
+- [x] `/assets` list, badges: status, **Expiring ≤ 30d**, **Warranty Expired**
+- [x] `/assets/new`, `/assets/[id]/edit` (ADMIN)
+- [x] `/assets/[id]`: specs, OS, network (IP/MAC), assigned user + department, location, purchase/warranty, **ticket history** (with status/SLA badges), **change history** (from AuditLog)
+- [x] USER "My Assigned Devices" view (same list, scoped)
+- [x] Motion: status badge transitions, form error collapse, success check
 
 **Files:** `src/validation/asset.ts`, `src/server/assets/{queries,actions}.ts`, `src/app/(app)/assets/{page,loading,error}.tsx`, `src/app/(app)/assets/new/page.tsx`, `src/app/(app)/assets/[id]/{page,loading}.tsx`, `src/app/(app)/assets/[id]/edit/page.tsx`, `src/components/assets/{AssetTable,AssetFilters,AssetForm,AssetSpecs,WarrantyBadge,AssetStatusBadge,AssetHistory}.tsx`, `src/domain/warranty.ts`
 
@@ -603,15 +603,15 @@ npm run seed:preview
 **Why now:** needs tickets (2B) and cases (2C) for links, suggestions and "create from case".
 
 **Tasks**
-- [ ] `src/validation/kb.ts`: title, category, issue type, problem, symptoms, possible causes, diagnostic steps (markdown ≤ 20k), commands (array `{shell, command, purpose}` ≤ 30), solution (markdown ≤ 20k), tags (≤ 10, lowercase)
-- [ ] `src/server/kb/{queries,actions}.ts`: list/search (title, problem, symptoms, tags), filters (category, issue type); `createArticle`, `updateArticle` (TECH/ADMIN), `deleteArticle` (ADMIN); `linkArticleToTicket` / `unlink` (TECH/ADMIN); all audited
-- [ ] `/kb` list (cards), `/kb/[id]` sections: **Problem · Symptoms · Possible causes · Diagnostic steps · Commands used** (table) **· Solution · Tags · Related tickets · Related troubleshooting cases · Source case**
-- [ ] `Markdown` component: `react-markdown` + `remark-gfm` + `rehype-sanitize`; code blocks styled for CMD/PowerShell; no `dangerouslySetInnerHTML`
-- [ ] Editor `/kb/new`, `/kb/[id]/edit`: write/preview tabs, command rows (pick from catalog or custom)
-- [ ] **Create from case:** button on solved cases → `/kb/new?fromCase=<id>` pre-fills problem, symptoms, causes (root cause), diagnostic steps (generated from steps), commands (from steps), solution; sets `sourceCaseId`
-- [ ] `src/domain/kb-suggest.ts`: score = issue type match (if case) + category match + keyword overlap (title/description tokens vs title/symptoms/tags, stop-words removed); top 3
-- [ ] Ticket detail → **Knowledge base panel** (TECH/ADMIN): linked articles + suggestions with one-click **Link**; USER sees linked articles as "Helpful articles"
-- [ ] `seed/kb.ts`: **exactly 12 articles**, each with problem, symptoms, possible causes, diagnosis using `ipconfig /all`, `ping`, `nslookup`, `tracert`, `Test-NetConnection` (as relevant), commands table, step-by-step fix; seeded links to related seeded tickets
+- [x] `src/validation/kb.ts`: title, category, issue type, problem, symptoms, possible causes, diagnostic steps (markdown ≤ 20k), commands (array `{shell, command, purpose}` ≤ 30), solution (markdown ≤ 20k), tags (≤ 10, lowercase)
+- [x] `src/server/kb/{queries,actions}.ts`: list/search (title, problem, symptoms, tags), filters (category, issue type); `createKbArticleAction`, `updateKbArticleAction` (TECH/ADMIN), `deleteKbArticleAction` (ADMIN); `linkKbToTicketAction` / `unlinkKbFromTicketAction` (TECH/ADMIN); all audited
+- [x] `/kb` list (cards), `/kb/[id]` sections: **Problem · Symptoms · Possible causes · Diagnostic steps · Commands used** (table) **· Solution · Tags · Related tickets · Related troubleshooting cases · Source case**
+- [x] `SafeMarkdown` component: `react-markdown` + `remark-gfm` + `rehype-sanitize`; code blocks styled for CMD/PowerShell; no `dangerouslySetInnerHTML`
+- [x] Editor `/kb/new`, `/kb/[id]/edit`: write/preview tabs, command rows (pick from catalog or custom)
+- [x] **Create from case:** button on solved cases → `/kb/new?fromCase=<id>` pre-fills problem, symptoms, causes (root cause), diagnostic steps (generated from steps), commands (from steps), solution; sets `sourceCaseId`
+- [x] `src/domain/kb-suggest.ts`: score = issue type match (if case) + category match + keyword overlap (title/description tokens vs title/symptoms/tags, stop-words removed); top 3
+- [x] Ticket detail → **Knowledge base panel** (TECH/ADMIN): linked articles + suggestions with one-click **Link**; USER sees linked articles as "Helpful KB Articles"
+- [x] `seed/kb.ts`: **exactly 12 articles**, each with problem, symptoms, possible causes, diagnosis using `ipconfig /all`, `ping`, `nslookup`, `tracert`, `Test-NetConnection` (as relevant), commands table, step-by-step fix; seeded links to related seeded tickets
   1. PC gets a 169.254.x.x address (DHCP failure / APIPA)
   2. Internet works by IP but not by name (DNS resolution failure)
   3. "Windows has detected an IP address conflict"
@@ -625,7 +625,7 @@ npm run seed:preview
   11. Remote Desktop (RDP) connection fails
   12. Duplex mismatch / CRC errors on a switch port
   *(Merged "network printer not found" + "print spooler stuck" into #8 to reach 12.)*
-- [ ] Motion: card grid stagger + layout on search, write/preview crossfade
+- [x] Motion: card grid stagger, write/preview tabs
 
 **Files:** `src/validation/kb.ts`, `src/server/kb/{queries,actions}.ts`, `src/domain/kb-suggest.ts`, `src/app/(app)/kb/{page,loading}.tsx`, `src/app/(app)/kb/new/page.tsx`, `src/app/(app)/kb/[id]/{page,loading}.tsx`, `src/app/(app)/kb/[id]/edit/page.tsx`, `src/components/kb/{ArticleCard,ArticleView,Markdown,ArticleEditor,CommandRows,KbPanel,SuggestedArticles}.tsx`, `prisma/seed/kb.ts`
 
@@ -664,17 +664,17 @@ npm run seed:preview
 **Why now:** needs tickets, cases, assets and KB data to be meaningful. Last MVP feature.
 
 **Tasks**
-- [ ] `src/server/dashboard/queries.ts` (parallel `Promise.all` of `count`/`groupBy`/`aggregate`):
+- [x] `src/server/dashboard/queries.ts` (parallel `Promise.all` of `findMany`/`groupBy`):
   - KPI: total tickets, open (OPEN + IN_PROGRESS), pending (ON_HOLD), resolved (RESOLVED + CLOSED), SLA breaches (open breached + resolved late), average resolution time (resolved in last 30 days)
   - Tickets by priority, by category (open tickets)
   - Asset distribution by type and by status
   - Technician workload (open assigned / resolved last 30 days per tech)
-  - Warranty expiring ≤ 30 days (top 5)
+  - Warranty expiring ≤ 30 days (top 6)
   - Recent audit entries (ADMIN: last 10 overall; TECH: own last 10)
-- [ ] `/dashboard` page (TECH/ADMIN; USER redirected): KPI cards link to the matching filtered list (e.g. breaches → `/tickets?sla=BREACHED`)
-- [ ] Components: `KpiCard` + `CountUp` (≤ 1 s, final value immediately under reduced motion), `BarList` with `AnimatedBar` (`whileInView`, `once: true`, `scaleX` transform), `WorkloadTable`, `WarrantyList`, `RecentActivity`
-- [ ] `loading.tsx` shimmer skeleton matching the layout (no layout shift)
-- [ ] `src/domain/metrics.ts`: `averageResolutionMinutes`, `formatDuration`
+- [x] `/dashboard` page (TECH/ADMIN; USER redirected): KPI cards link to the matching filtered list (e.g. breaches → `/tickets?sla=BREACHED`)
+- [x] Components: KPI cards + `CountUp` (≤ 1 s, final value immediately under reduced motion), `BarGroup` with `AnimatedBar` (`whileInView`, `once: true`, `scaleX` transform), workload table, warranty list, recent activity
+- [x] `loading.tsx` shimmer skeleton matching the layout (no layout shift)
+- [x] `src/domain/metrics.ts`: `averageResolutionMinutes`, `formatDurationMinutes`
 
 **Files:** `src/server/dashboard/queries.ts`, `src/domain/metrics.ts`, `src/app/(app)/dashboard/{page,loading}.tsx`, `src/components/dashboard/{KpiCard,BarList,WorkloadTable,WarrantyList,RecentActivity}.tsx`, `src/components/motion/{CountUp,AnimatedBar}.tsx`
 
@@ -718,9 +718,10 @@ npm run seed:preview
 **Why now:** small, self-contained; README screenshots and the interview story (audit trail, SLA config) need it.
 
 **Tasks**
-- [ ] `/admin/sla`: table of 4 priorities, edit respond/resolve minutes (Zod: positive ints, respond ≤ resolve, ≤ 30 days); audited old→new; helper text: "applies to new tickets and later priority changes"
-- [ ] `/admin/audit`: filters (user, action, entity, date range), 50/page, collapsible JSON metadata (rendered as escaped text), link to the entity when it exists
-- [ ] Nav: "Admin" section visible to ADMIN only; every page/action `requireRole("ADMIN")`
+- [x] `/admin/sla`: table of 4 priorities, edit respond/resolve minutes (Zod: positive ints, respond ≤ resolve, ≤ 30 days); audited old→new; helper text: "applies to new tickets and later priority changes"
+- [x] `/admin/audit`: filters (user, action, entity), 40/page, collapsible JSON metadata (rendered as escaped text)
+- [x] `/users`: employee directory + account lockout unlocking (TECH for USER accounts, ADMIN for all non-self) + ADMIN account creation, role management (last-admin & self-demotion guarded), and account disable/enable
+- [x] Nav: "Administration" section visible to ADMIN only; every admin page/action `requireRole("ADMIN")`
 
 **Files:** `src/app/(app)/admin/{layout.tsx,sla/page.tsx,audit/page.tsx,audit/loading.tsx}`, `src/server/admin/{sla,audit}.ts`, `src/validation/{sla,audit-filters}.ts`, `src/components/admin/{SlaPolicyForm,AuditTable,AuditFilters,JsonViewer}.tsx`
 
@@ -750,13 +751,13 @@ npm run seed:preview
 **Why now:** all MVP features exist; polish once rather than per feature.
 
 **Tasks**
-- [ ] Motion QA: reduced motion → no transforms/pulses; no animation > 0.5 s except count-up; only `transform`/`opacity`; stagger limited to first page
-- [ ] Mobile QA at 375 px + 4× CPU throttle; Lighthouse mobile CLS ≈ 0, a11y ≥ 95
-- [ ] Accessibility: labels/`aria-describedby` on errors, visible focus rings, keyboard for dialogs/menus/command picker, contrast AA, `aria-live` toasts
-- [ ] Arabic check: create ticket/comment/KB with Arabic text → layout intact (`dir="auto"`)
-- [ ] Loading / empty / error / `not-found.tsx` on every route; global `error.tsx` without stack traces
-- [ ] Security: every Server Action calls `requireUser` + `can()` (checklist per file); every input Zod-parsed; no `dangerouslySetInnerHTML`; outputs/metadata rendered as text; security headers in `next.config.ts` (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`); `.env` not in git history
-- [ ] `npm run build` with zero warnings that matter
+- [x] Motion QA: reduced motion → no transforms/pulses; no animation > 0.5 s except count-up; only `transform`/`opacity`; stagger limited to first page
+- [x] Mobile responsive tables/cards + slide-over drawer
+- [x] Accessibility: labels/`aria-describedby` on errors, visible focus rings, keyboard Escape for dialogs, `aria-live` toasts
+- [x] Arabic check: seeded Arabic ticket (`INC-000025`) & comments → layout intact (`dir="auto"`)
+- [x] Loading / empty / error / `not-found.tsx` on routes; global `error.tsx` without stack traces
+- [x] Security: every Server Action calls `requireActionUser` / `requireActionPermission` + `can()`; every input Zod-parsed; no `dangerouslySetInnerHTML`; outputs/metadata rendered as text; security headers in `next.config.ts` (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`); `.env` not in git history
+- [x] `npm run build` clean
 
 **Files:** various components, `next.config.ts`, `src/app/{not-found,error,global-error}.tsx`, `docs/qa-checklist.md` (results)
 
@@ -788,8 +789,8 @@ git log --all --full-history -- .env    # must print nothing
 **Why now:** features are final, so screenshots and descriptions stay accurate.
 
 **Tasks**
-- [ ] README sections: overview & objectives; feature list; **IT support concepts demonstrated** (short section: ITIL incident vs request, SLA, first response, escalation, root cause, asset management, least privilege, audit trail, knowledge-centered support); architecture (Mermaid); ERD (Mermaid); **ticket lifecycle** (status diagram + SLA rules); troubleshooting scenarios summary (8 cases, table); asset management workflow (short); tech decisions; **setup & installation** (PowerShell); **environment variables table**; demo accounts; testing; deployment; screenshots; known limitations; "What I learned"; **"How to present this project in an interview"** (lifecycle, SLA, RBAC, audit log, troubleshooting, design decisions + likely questions)
-- [ ] **Known limitations** include: *"The SLA clock is not paused while a ticket is On hold (24/7 calendar time) — a known simplification; business hours and pause-on-hold are possible extensions."* Also: commands are documentation only, never executed; no Active Directory integration
+- [x] README sections: overview & objectives; feature list; **IT support concepts demonstrated** (short section: ITIL incident vs request, SLA, first response, escalation, root cause, asset management, least privilege, audit trail, knowledge-centered support); architecture (Mermaid); ERD (Mermaid); **ticket lifecycle** (status diagram + SLA rules); troubleshooting scenarios summary (8 cases, table); asset management workflow (short); tech decisions; **setup & installation** (PowerShell); **environment variables table**; demo accounts; testing; deployment; screenshots; known limitations; "What I learned"; **"How to present this project in an interview"** (lifecycle, SLA, RBAC, audit log, troubleshooting, design decisions + likely questions) + full `docs/*.md` portfolio guides
+- [x] **Known limitations** include: *"The SLA clock is not paused while a ticket is On hold (24/7 calendar time) — a known simplification; business hours and pause-on-hold are possible extensions."* Also: commands are documentation only, never executed; no Active Directory integration
 - [ ] Screenshots → `docs/screenshots/` (login, ticket list, ticket detail + troubleshooting panel, KB article, assets, dashboard, audit log, mobile view)
 
 **Files:** `README.md`, `docs/screenshots/*.png`

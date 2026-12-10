@@ -80,7 +80,9 @@ function CommandOutputBlock({ output }: { output: string }) {
   return (
     <div className="mt-2 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-100">
       <div className="flex items-center justify-between border-b border-zinc-800 px-3 py-1.5 text-[11px] text-zinc-400">
-        <span>Diagnostic Output ({lines.length} lines · documentation only)</span>
+        <span>
+          Diagnostic Output ({lines.length} lines · documentation only)
+        </span>
         <div className="flex items-center gap-2">
           {isLong ? (
             <button
@@ -150,9 +152,7 @@ export function TroubleshootingPanel({
   );
   const [rootCause, setRootCause] = useState(existingCase?.rootCause ?? "");
   const [solution, setSolution] = useState(existingCase?.solution ?? "");
-  const [resolutionNotes, setResolutionNotes] = useState(
-    existingCase?.resolutionNotes ?? ""
-  );
+  const resolutionNotes = existingCase?.resolutionNotes ?? "";
   const [caseError, setCaseError] = useState<string | null>(null);
 
   // Add Diagnostic Step state
@@ -305,14 +305,24 @@ export function TroubleshootingPanel({
                 }
                 className="mt-1"
               >
-                <option value="IP_CONFIGURATION">IP Configuration Problem</option>
+                <option value="IP_CONFIGURATION">
+                  IP Configuration Problem
+                </option>
                 <option value="DNS">DNS Resolution Failure</option>
                 <option value="DHCP">DHCP / APIPA (169.254.x.x) Issue</option>
-                <option value="DEFAULT_GATEWAY">Default Gateway Unreachable</option>
-                <option value="NETWORK_CONNECTIVITY">Network Connectivity Failure</option>
-                <option value="WINDOWS_PERFORMANCE">Slow Windows Performance</option>
+                <option value="DEFAULT_GATEWAY">
+                  Default Gateway Unreachable
+                </option>
+                <option value="NETWORK_CONNECTIVITY">
+                  Network Connectivity Failure
+                </option>
+                <option value="WINDOWS_PERFORMANCE">
+                  Slow Windows Performance
+                </option>
                 <option value="PRINTER">Printer Connectivity / Spooler</option>
-                <option value="ACCOUNT_ACCESS">User Account / Access Issue</option>
+                <option value="ACCOUNT_ACCESS">
+                  User Account / Access Issue
+                </option>
                 <option value="OTHER">Other Technical Investigation</option>
               </Select>
             </div>
@@ -643,19 +653,25 @@ export function TroubleshootingPanel({
             <Select
               id="case-issue-type"
               value={issueType}
-              onChange={(e) =>
-                setIssueType(e.target.value as CommandIssueType)
-              }
+              onChange={(e) => setIssueType(e.target.value as CommandIssueType)}
               className="mt-1"
             >
               <option value="IP_CONFIGURATION">IP Configuration Problem</option>
               <option value="DNS">DNS Resolution Failure</option>
               <option value="DHCP">DHCP / APIPA (169.254.x.x) Issue</option>
-              <option value="DEFAULT_GATEWAY">Default Gateway Unreachable</option>
-              <option value="NETWORK_CONNECTIVITY">Network Connectivity Failure</option>
-              <option value="WINDOWS_PERFORMANCE">Slow Windows Performance</option>
+              <option value="DEFAULT_GATEWAY">
+                Default Gateway Unreachable
+              </option>
+              <option value="NETWORK_CONNECTIVITY">
+                Network Connectivity Failure
+              </option>
+              <option value="WINDOWS_PERFORMANCE">
+                Slow Windows Performance
+              </option>
               <option value="PRINTER">Printer Connectivity / Spooler</option>
-              <option value="ACCOUNT_ACCESS">User Account / Access Issue</option>
+              <option value="ACCOUNT_ACCESS">
+                User Account / Access Issue
+              </option>
               <option value="OTHER">Other Technical Investigation</option>
             </Select>
           </div>
@@ -688,7 +704,8 @@ export function TroubleshootingPanel({
 
         <div>
           <Label htmlFor="case-solution">
-            Applied Solution &amp; Verification (required before ticket resolution)
+            Applied Solution &amp; Verification (required before ticket
+            resolution)
           </Label>
           <Textarea
             id="case-solution"

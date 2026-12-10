@@ -4,9 +4,16 @@ import { HardDrive, PlusCircle } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { listAssets } from "@/server/assets/queries";
 import { Card } from "@/components/ui/primitives";
-import { AssetStatusBadge, WarrantyBadge } from "@/components/assets/AssetBadges";
+import {
+  AssetStatusBadge,
+  WarrantyBadge,
+} from "@/components/assets/AssetBadges";
 import { AssetFiltersBar } from "@/components/assets/AssetFiltersBar";
-import { EmptyState, Pagination, TableSkeleton } from "@/components/shared/feedback";
+import {
+  EmptyState,
+  Pagination,
+  TableSkeleton,
+} from "@/components/shared/feedback";
 import { formatCairoDate } from "@/lib/utils";
 
 async function AssetsContent({
@@ -94,7 +101,10 @@ async function AssetsContent({
                       className="transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40"
                     >
                       <td className="px-4 py-3 font-mono text-xs font-semibold whitespace-nowrap text-blue-600 dark:text-blue-400">
-                        <Link href={`/assets/${a.id}`} className="hover:underline">
+                        <Link
+                          href={`/assets/${a.id}`}
+                          className="hover:underline"
+                        >
                           {a.assetTag}
                         </Link>
                       </td>
@@ -124,7 +134,9 @@ async function AssetsContent({
                       </td>
                       <td className="px-4 py-3 text-xs">
                         <div className="font-medium text-zinc-800 dark:text-zinc-200">
-                          {a.assignedTo ? a.assignedTo.name : "Shared / Unassigned"}
+                          {a.assignedTo
+                            ? a.assignedTo.name
+                            : "Shared / Unassigned"}
                         </div>
                         <div className="text-zinc-500">
                           {a.department?.name ?? "—"}

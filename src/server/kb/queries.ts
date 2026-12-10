@@ -104,9 +104,14 @@ export async function getKbArticleDetail(user: SessionUser, articleId: string) {
       sourceCase: isStaff ? article.sourceCase : null,
     },
     commands,
-    relatedTickets: visibleTickets.map(
-      ({ troubleshootingCase: _omit, ...rest }) => rest
-    ),
+    relatedTickets: visibleTickets.map((t) => ({
+      id: t.id,
+      title: t.title,
+      kind: t.kind,
+      status: t.status,
+      priority: t.priority,
+      requesterId: t.requesterId,
+    })),
     relatedCases,
     canWrite: can(user, "kb.write"),
     canDelete: can(user, "kb.delete"),

@@ -439,7 +439,8 @@ export async function seedKbArticles(
       linkedTicketIndices: [8, 28],
     },
     {
-      title: "Shared folder access denied (share/NTFS permissions, SMB port 445)",
+      title:
+        "Shared folder access denied (share/NTFS permissions, SMB port 445)",
       category: "ACCOUNT",
       issueType: "ACCOUNT_ACCESS",
       problem:

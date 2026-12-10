@@ -45,7 +45,8 @@ export const DIAGNOSTIC_COMMANDS: readonly DiagnosticCommandEntry[] = [
     id: "cmd-ipconfig-release",
     shell: "CMD",
     syntax: "ipconfig /release",
-    purpose: "Release the current DHCP IPv4 lease on all DHCP-enabled adapters.",
+    purpose:
+      "Release the current DHCP IPv4 lease on all DHCP-enabled adapters.",
     whatToLookFor:
       "Confirm adapter releases old/conflicting lease cleanly before requesting a new lease.",
     issueTypes: ["DHCP", "IP_CONFIGURATION"],
@@ -145,7 +146,8 @@ export const DIAGNOSTIC_COMMANDS: readonly DiagnosticCommandEntry[] = [
     id: "cmd-netstat-ano",
     shell: "CMD",
     syntax: "netstat -ano",
-    purpose: "List active TCP/UDP connections, listening ports, and owning PIDs.",
+    purpose:
+      "List active TCP/UDP connections, listening ports, and owning PIDs.",
     whatToLookFor:
       "SYN_SENT stalls on blocked firewall ports (e.g. 445, 3389) or unexpected processes holding sockets.",
     issueTypes: ["NETWORK_CONNECTIVITY", "WINDOWS_PERFORMANCE"],
@@ -193,7 +195,8 @@ export const DIAGNOSTIC_COMMANDS: readonly DiagnosticCommandEntry[] = [
     id: "cmd-tasklist",
     shell: "CMD",
     syntax: "tasklist /v",
-    purpose: "List running processes with memory footprint, CPU time, and user.",
+    purpose:
+      "List running processes with memory footprint, CPU time, and user.",
     whatToLookFor:
       "Runaway background agents, stuck antivirus scans, or hung Office/spooler processes.",
     issueTypes: ["WINDOWS_PERFORMANCE"],
@@ -202,7 +205,8 @@ export const DIAGNOSTIC_COMMANDS: readonly DiagnosticCommandEntry[] = [
     id: "cmd-gpupdate-force",
     shell: "CMD",
     syntax: "gpupdate /force",
-    purpose: "Force immediate refresh of Computer and User Group Policy settings.",
+    purpose:
+      "Force immediate refresh of Computer and User Group Policy settings.",
     whatToLookFor:
       "Failures contacting domain controller / SYSVOL over SMB or slow link detection.",
     issueTypes: ["ACCOUNT_ACCESS", "OTHER"],
@@ -243,8 +247,7 @@ export const DIAGNOSTIC_COMMANDS: readonly DiagnosticCommandEntry[] = [
     syntax: "Resolve-DnsName <name> -Server <dns-ip>",
     purpose:
       "Query specific record types (A, AAAA, SRV, PTR) against a chosen DNS server.",
-    whatToLookFor:
-      "Compare response from internal DC DNS vs public resolver.",
+    whatToLookFor: "Compare response from internal DC DNS vs public resolver.",
     issueTypes: ["DNS"],
   },
   {

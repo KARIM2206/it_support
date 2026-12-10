@@ -283,8 +283,7 @@ SearchIndexer 3316  198.40  145200000`,
         {
           action: "Repair component store and run System File Checker",
           shell: "CMD",
-          command:
-            "DISM /Online /Cleanup-Image /RestoreHealth && sfc /scannow",
+          command: "DISM /Online /Cleanup-Image /RestoreHealth && sfc /scannow",
           output: `Deployment Image Servicing and Management tool
 [==========================100.0%==========================] The restore operation completed successfully.
 
@@ -303,8 +302,7 @@ Windows Resource Protection found corrupt files and successfully repaired them.`
       issueType: "PRINTER",
       reportedIssue:
         "Floor 2 HP LaserJet M428 offline for HR department after power flicker",
-      symptoms:
-        "Print queue shows 'Error - Printing / Offline'; jobs pile up.",
+      symptoms: "Print queue shows 'Error - Printing / Offline'; jobs pile up.",
       rootCause:
         "Printer lacked a DHCP reservation and booted onto 10.10.20.247 after power flicker while Windows print port targeted 10.10.20.240; local spooler also had a corrupt stuck .SPL job.",
       solution:
@@ -324,7 +322,8 @@ TcpTestSucceeded       : False`,
             "Printer unreachable at 10.10.20.240; printer LCD showed new DHCP IP 10.10.20.247.",
         },
         {
-          action: "Verify TCP 9100 after setting DHCP reservation and restart spooler",
+          action:
+            "Verify TCP 9100 after setting DHCP reservation and restart spooler",
           shell: "POWERSHELL",
           command:
             "Restart-Service Spooler -Force; Test-NetConnection 10.10.20.240 -Port 9100",
@@ -350,7 +349,8 @@ TcpTestSucceeded       : True`,
       solution: null,
       steps: [
         {
-          action: "Inspect stored credentials in Windows Credential Manager on laptop",
+          action:
+            "Inspect stored credentials in Windows Credential Manager on laptop",
           shell: "CMD",
           command: "cmdkey /list",
           output: `Currently stored credentials:

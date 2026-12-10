@@ -138,9 +138,7 @@ export async function getAssetDetail(user: SessionUser, assetId: string) {
     asset,
     warrantyState: getWarrantyState(asset.warrantyEnd, now),
     tickets: asset.tickets
-      .filter((t) =>
-        can(user, "ticket.view", { requesterId: t.requesterId })
-      )
+      .filter((t) => can(user, "ticket.view", { requesterId: t.requesterId }))
       .map((t) => ({
         ...t,
         slaState: getSlaState(

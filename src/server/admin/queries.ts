@@ -44,7 +44,9 @@ export async function listAuditLogs(
   const [logs, totalItems, users] = await Promise.all([
     db.auditLog.findMany({
       where,
-      include: { user: { select: { id: true, name: true, email: true, role: true } } },
+      include: {
+        user: { select: { id: true, name: true, email: true, role: true } },
+      },
       orderBy: { createdAt: "desc" },
       skip: (filters.page - 1) * AUDIT_PAGE_SIZE,
       take: AUDIT_PAGE_SIZE,

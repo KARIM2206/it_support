@@ -93,10 +93,7 @@ export function KbArticleEditor({
     ]);
   };
 
-  const updateCommandRow = (
-    idx: number,
-    patch: Partial<KbCommandRow>
-  ) => {
+  const updateCommandRow = (idx: number, patch: Partial<KbCommandRow>) => {
     setCommands((prev) =>
       prev.map((c, i) => (i === idx ? { ...c, ...patch } : c))
     );
@@ -249,12 +246,24 @@ export function KbArticleEditor({
               >
                 <option value="DHCP">DHCP / APIPA (169.254.x.x)</option>
                 <option value="DNS">DNS Resolution Failure</option>
-                <option value="IP_CONFIGURATION">IP Configuration / Conflict</option>
-                <option value="DEFAULT_GATEWAY">Default Gateway Connectivity</option>
-                <option value="NETWORK_CONNECTIVITY">Network Connectivity / RDP / SMB</option>
-                <option value="WINDOWS_PERFORMANCE">Slow Windows Performance</option>
-                <option value="PRINTER">Printer Connectivity &amp; Spooler</option>
-                <option value="ACCOUNT_ACCESS">Account Lockout &amp; Permissions</option>
+                <option value="IP_CONFIGURATION">
+                  IP Configuration / Conflict
+                </option>
+                <option value="DEFAULT_GATEWAY">
+                  Default Gateway Connectivity
+                </option>
+                <option value="NETWORK_CONNECTIVITY">
+                  Network Connectivity / RDP / SMB
+                </option>
+                <option value="WINDOWS_PERFORMANCE">
+                  Slow Windows Performance
+                </option>
+                <option value="PRINTER">
+                  Printer Connectivity &amp; Spooler
+                </option>
+                <option value="ACCOUNT_ACCESS">
+                  Account Lockout &amp; Permissions
+                </option>
                 <option value="OTHER">Other</option>
               </Select>
             </div>

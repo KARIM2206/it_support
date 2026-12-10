@@ -1,11 +1,7 @@
 export type SlaPriority = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
 
 export type SlaTicketStatus =
-  | "OPEN"
-  | "IN_PROGRESS"
-  | "ON_HOLD"
-  | "RESOLVED"
-  | "CLOSED";
+  "OPEN" | "IN_PROGRESS" | "ON_HOLD" | "RESOLVED" | "CLOSED";
 
 export type SlaState = "ON_TRACK" | "AT_RISK" | "BREACHED" | "MET";
 

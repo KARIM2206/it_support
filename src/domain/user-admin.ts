@@ -1,9 +1,7 @@
 import type { AccountStatusValue } from "./account-status";
 import type { UserRole } from "./permissions";
 
-export type AdminGuardResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+export type AdminGuardResult = { ok: true } | { ok: false; reason: string };
 
 export function validateRoleChange(params: {
   actorId: string;
@@ -60,13 +58,11 @@ export function validateAccountStatusChange(params: {
     if (params.targetRole !== "USER") {
       return {
         ok: false,
-        reason: "Technicians may only unlock standard employee (USER) accounts.",
+        reason:
+          "Technicians may only unlock standard employee (USER) accounts.",
       };
     }
-    if (
-      params.currentStatus !== "LOCKED" ||
-      params.nextStatus !== "ACTIVE"
-    ) {
+    if (params.currentStatus !== "LOCKED" || params.nextStatus !== "ACTIVE") {
       return {
         ok: false,
         reason:

@@ -8,10 +8,7 @@ import { shouldSetFirstResponse } from "@/domain/timeline";
 import { canResolveWithCase } from "@/domain/troubleshooting";
 import { db } from "@/lib/db";
 import { AppError, toActionError, type ActionResult } from "@/lib/errors";
-import {
-  requireActionPermission,
-  requireActionUser,
-} from "@/lib/session";
+import { requireActionPermission, requireActionUser } from "@/lib/session";
 import { writeAudit } from "@/server/audit";
 import {
   addCommentSchema,
@@ -32,10 +29,7 @@ export async function createTicketAction(
     let requesterId = user.id;
     let channel: "PORTAL" | "PHONE" | "EMAIL" | "WALK_IN" = "PORTAL";
 
-    if (
-      parsed.requesterId &&
-      parsed.requesterId !== user.id
-    ) {
+    if (parsed.requesterId && parsed.requesterId !== user.id) {
       if (!can(user, "ticket.createOnBehalf")) {
         throw new AppError(
           "Only IT staff can log tickets on behalf of another employee.",
@@ -63,11 +57,11 @@ export async function createTicketAction(
       if (!asset || asset.status === "RETIRED") {
         throw new AppError("Selected asset is invalid or retired.", 400);
       }
-      if (
-        user.role === "USER" &&
-        asset.assignedToId !== user.id
-      ) {
-        throw new AppError("You can only attach your own assigned device.", 403);
+      if (user.role === "USER" && asset.assignedToId !== user.id) {
+        throw new AppError(
+          "You can only attach your own assigned device.",
+          403
+        );
       }
     }
 
@@ -239,7 +233,10 @@ export async function assignTicketAction(
         tech.status !== "ACTIVE" ||
         (tech.role !== "TECHNICIAN" && tech.role !== "ADMIN")
       ) {
-        throw new AppError("Selected assignee is not an active technician.", 400);
+        throw new AppError(
+          "Selected assignee is not an active technician.",
+          400
+        );
       }
       assigneeName = tech.name;
     }
@@ -278,7 +275,11 @@ export async function assignTicketAction(
           action: "STATUS_CHANGED",
           entity: "Ticket",
           entityId: ticket.id,
-          metadata: { from: "OPEN", to: "IN_PROGRESS", reason: "auto_on_assign" },
+          metadata: {
+            from: "OPEN",
+            to: "IN_PROGRESS",
+            reason: "auto_on_assign",
+          },
         });
       }
     });

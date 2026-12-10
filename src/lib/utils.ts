@@ -38,13 +38,17 @@ const cairoDateOnlyFormatter = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
 });
 
-export function formatCairoDateTime(date: Date | string | null | undefined): string {
+export function formatCairoDateTime(
+  date: Date | string | null | undefined
+): string {
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;
   return cairoFormatter.format(d);
 }
 
-export function formatCairoDate(date: Date | string | null | undefined): string {
+export function formatCairoDate(
+  date: Date | string | null | undefined
+): string {
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;
   return cairoDateOnlyFormatter.format(d);
@@ -54,7 +58,9 @@ export function formatRelativeTime(
   target: Date | string,
   now: Date = new Date()
 ): string {
-  const targetMs = (typeof target === "string" ? new Date(target) : target).getTime();
+  const targetMs = (
+    typeof target === "string" ? new Date(target) : target
+  ).getTime();
   const diffMin = Math.round((targetMs - now.getTime()) / 60_000);
   const absMin = Math.abs(diffMin);
 

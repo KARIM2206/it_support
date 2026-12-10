@@ -4,9 +4,7 @@ export interface CaseCompletenessSnapshot {
   solution?: string | null;
 }
 
-export type CaseGuardResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+export type CaseGuardResult = { ok: true } | { ok: false; reason: string };
 
 export function canResolveWithCase(
   caseOrNull: CaseCompletenessSnapshot | null | undefined

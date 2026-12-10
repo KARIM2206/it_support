@@ -117,9 +117,7 @@ export function buildTicketTimeline(
     });
   }
 
-  return entries.sort(
-    (x, y) => x.createdAt.getTime() - y.createdAt.getTime()
-  );
+  return entries.sort((x, y) => x.createdAt.getTime() - y.createdAt.getTime());
 }
 
 export function shouldSetFirstResponse(params: {

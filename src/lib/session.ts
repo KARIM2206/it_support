@@ -60,7 +60,10 @@ export async function requireActionPermission(
 ): Promise<SessionUser> {
   const user = await requireActionUser();
   if (!can(user, action, resource)) {
-    throw new AppError("You do not have permission to perform this action.", 403);
+    throw new AppError(
+      "You do not have permission to perform this action.",
+      403
+    );
   }
   return user;
 }

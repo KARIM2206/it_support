@@ -159,7 +159,8 @@ export async function seedTickets(
         "Replaced damaged Cat6 patch cord at wall jack F2-19 and verified 1 Gbps full-duplex link.",
     },
     {
-      title: "HR ThinkPad extremely slow — 100% disk usage and Explorer freezes",
+      title:
+        "HR ThinkPad extremely slow — 100% disk usage and Explorer freezes",
       description:
         "Boot takes 6+ minutes and Excel hangs when opening payroll sheets.",
       kind: "INCIDENT",
@@ -283,7 +284,8 @@ export async function seedTickets(
     },
     {
       title: "Outlook search index returning zero results after update",
-      description: "Cannot search older invoice emails in Outlook desktop client.",
+      description:
+        "Cannot search older invoice emails in Outlook desktop client.",
       kind: "INCIDENT",
       category: "SOFTWARE",
       priority: "MEDIUM",
@@ -422,8 +424,7 @@ export async function seedTickets(
     },
     {
       title: "VPN access request for remote work on Thursday",
-      description:
-        "Requesting FortiClient SSL-VPN profile for Sales group.",
+      description: "Requesting FortiClient SSL-VPN profile for Sales group.",
       kind: "REQUEST",
       requestType: "ACCESS_REQUEST",
       category: "ACCOUNT",
@@ -435,7 +436,8 @@ export async function seedTickets(
     },
     {
       title: "Reception kiosk PC booting into BIOS date/time prompt",
-      description: "CMOS battery warning appears every morning after power off.",
+      description:
+        "CMOS battery warning appears every morning after power off.",
       kind: "INCIDENT",
       category: "HARDWARE",
       priority: "LOW",
@@ -674,7 +676,8 @@ export async function seedTickets(
       createdMinutesAgo: 14 * 24 * 60,
       firstResponseAfterMin: 180,
       resolvedAfterMin: 600,
-      resolutionNote: "Issued spare OEM Dell 65W USB-C power adapter from stock.",
+      resolutionNote:
+        "Issued spare OEM Dell 65W USB-C power adapter from stock.",
     },
     {
       title: "Configure out-of-office auto-reply for former Sales associate",
@@ -820,8 +823,7 @@ export async function seedTickets(
         entity: "Ticket",
         entityId: String(ticket.id),
         metadata: { from: "OPEN", to: "IN_PROGRESS" },
-        createdAt:
-          firstResponseAt ?? new Date(createdAt.getTime() + 15 * MIN),
+        createdAt: firstResponseAt ?? new Date(createdAt.getTime() + 15 * MIN),
       });
     }
 

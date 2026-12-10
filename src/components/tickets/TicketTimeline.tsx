@@ -41,10 +41,7 @@ export function TicketTimeline({
         return;
       }
       setBody("");
-      toast(
-        isInternal ? "Internal note added." : "Reply posted.",
-        "success"
-      );
+      toast(isInternal ? "Internal note added." : "Reply posted.", "success");
     });
   };
 
@@ -76,7 +73,7 @@ export function TicketTimeline({
                     </strong>
                     <span>{entry.summary}</span>
                     {entry.isInternal ? (
-                      <span className="inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.2 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                      <span className="py-0.2 inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                         <Lock className="h-2.5 w-2.5" /> Internal
                       </span>
                     ) : null}

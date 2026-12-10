@@ -5,7 +5,11 @@ import { requireUser } from "@/lib/session";
 import { listTickets } from "@/server/tickets/queries";
 import { TicketFiltersBar } from "@/components/tickets/TicketFiltersBar";
 import { TicketListView } from "@/components/tickets/TicketListView";
-import { EmptyState, Pagination, TableSkeleton } from "@/components/shared/feedback";
+import {
+  EmptyState,
+  Pagination,
+  TableSkeleton,
+} from "@/components/shared/feedback";
 
 async function TicketsContent({
   searchParamsPromise,

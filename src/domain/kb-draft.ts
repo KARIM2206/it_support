@@ -37,7 +37,9 @@ export function caseToArticleDraft(source: {
   }>;
 }): KbArticleDraft {
   const diagnosticLines = source.steps.map((s) => {
-    const cmdLine = s.command ? `\n   \`\`\`text\n   ${s.command}\n   \`\`\`` : "";
+    const cmdLine = s.command
+      ? `\n   \`\`\`text\n   ${s.command}\n   \`\`\``
+      : "";
     return `${s.order}. **${s.action}**${cmdLine}\n   - *Expected / observed:* ${s.finding}`;
   });
 

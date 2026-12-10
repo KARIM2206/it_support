@@ -6,9 +6,16 @@ import { can } from "@/domain/permissions";
 import { requireUser } from "@/lib/session";
 import { getAssetDetail } from "@/server/assets/queries";
 import { Card } from "@/components/ui/primitives";
-import { AssetStatusBadge, WarrantyBadge } from "@/components/assets/AssetBadges";
+import {
+  AssetStatusBadge,
+  WarrantyBadge,
+} from "@/components/assets/AssetBadges";
 import { AssetDetailActions } from "@/components/assets/AssetDetailActions";
-import { PriorityBadge, SlaBadge, StatusBadge } from "@/components/tickets/badges";
+import {
+  PriorityBadge,
+  SlaBadge,
+  StatusBadge,
+} from "@/components/tickets/badges";
 import { TableSkeleton } from "@/components/shared/feedback";
 import {
   formatCairoDate,
@@ -101,7 +108,9 @@ async function AssetDetailContent({
           </h2>
           <p>
             <span className="text-zinc-500">IPv4 Address:</span>{" "}
-            <span className="font-mono">{asset.ipAddress ?? "DHCP / None"}</span>
+            <span className="font-mono">
+              {asset.ipAddress ?? "DHCP / None"}
+            </span>
           </p>
           <p>
             <span className="text-zinc-500">MAC Address:</span>{" "}
@@ -161,7 +170,10 @@ async function AssetDetailContent({
                   >
                     {formatTicketNumber(t.kind, t.id)}
                   </Link>{" "}
-                  <span dir="auto" className="font-medium text-zinc-900 dark:text-zinc-100">
+                  <span
+                    dir="auto"
+                    className="font-medium text-zinc-900 dark:text-zinc-100"
+                  >
                     {t.title}
                   </span>
                   <p className="text-zinc-500">
