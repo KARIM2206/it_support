@@ -7,6 +7,7 @@ import { seedUsers } from "./users";
 import { seedAssets } from "./assets";
 import { seedTickets } from "./tickets";
 import { seedTroubleshootingCases } from "./troubleshooting";
+import { seedKbArticles } from "./kb";
 
 async function main() {
   if (process.env.VERCEL_ENV === "production") {
@@ -52,6 +53,7 @@ async function main() {
     const assets = await seedAssets(db, departments, users, now);
     const ticketIds = await seedTickets(db, users, assets, now);
     await seedTroubleshootingCases(db, users, ticketIds, now);
+    await seedKbArticles(db, users, ticketIds);
 
     const [
       slaCount,
@@ -59,6 +61,8 @@ async function main() {
       userCount,
       assetCount,
       ticketCount,
+      caseCount,
+      kbCount,
       commentCount,
       auditCount,
     ] = await Promise.all([
@@ -67,6 +71,8 @@ async function main() {
       db.user.count(),
       db.asset.count(),
       db.ticket.count(),
+      db.troubleshootingCase.count(),
+      db.kbArticle.count(),
       db.comment.count(),
       db.auditLog.count(),
     ]);
@@ -77,6 +83,8 @@ async function main() {
       users: userCount,
       assets: assetCount,
       tickets: ticketCount,
+      troubleshootingCases: caseCount,
+      kbArticles: kbCount,
       comments: commentCount,
       auditLogs: auditCount,
     });
