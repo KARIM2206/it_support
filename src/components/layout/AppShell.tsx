@@ -10,6 +10,7 @@ import {
   Terminal,
   HardDrive,
   BookOpen,
+  Users,
   Sliders,
   FileSearch,
   Menu,
@@ -60,6 +61,12 @@ const MAIN_NAV: NavItem[] = [
     label: "Knowledge Base",
     icon: BookOpen,
     roles: ["USER", "TECHNICIAN", "ADMIN"],
+  },
+  {
+    href: "/users",
+    label: "Users & Access",
+    icon: Users,
+    roles: ["TECHNICIAN", "ADMIN"],
   },
 ];
 
