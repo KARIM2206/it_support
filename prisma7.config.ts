@@ -3,8 +3,9 @@ import { defineConfig } from "prisma/config";
 
 function sanitizeCliUrl(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
-  // Prisma's schema engine can fail TLS handshakes with channel_binding=require on Windows.
+  // Prisma's Windows schema engine expects sslmode=require and no channel_binding=require.
   return raw
+    .replace(/([?&])sslmode=verify-full(?=&|$)/g, "$1sslmode=require")
     .replace(/([?&])channel_binding=[^&]*&?/g, (_, sep: string) =>
       sep === "?" ? "?" : ""
     )

@@ -16,10 +16,16 @@ async function main() {
     );
   }
 
-  const connectionString = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
-  if (!connectionString) {
+  const rawConnectionString =
+    process.env.DIRECT_URL ?? process.env.DATABASE_URL;
+  if (!rawConnectionString) {
     throw new Error("DATABASE_URL or DIRECT_URL must be set to run seed.");
   }
+
+  const connectionString = rawConnectionString.replace(
+    /([?&])sslmode=require(?=&|$)/g,
+    "$1sslmode=verify-full"
+  );
 
   const host = new URL(connectionString).hostname;
   console.log(`Seeding database on host: ${host}`);

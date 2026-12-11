@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import {
@@ -16,6 +17,7 @@ export interface SessionUser {
 }
 
 export async function getOptionalUser(): Promise<SessionUser | null> {
+  await io();
   const session = await auth();
   if (!session?.user?.id || !session.user.email) {
     return null;
