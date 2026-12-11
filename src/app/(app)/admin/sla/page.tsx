@@ -6,11 +6,8 @@ import { SlaPolicyEditor } from "@/components/admin/SlaPolicyEditor";
 import { TableSkeleton } from "@/components/shared/feedback";
 
 async function SlaAdminContent() {
-  const [, { t }, policies] = await Promise.all([
-    requireRole("ADMIN"),
-    getServerI18n(),
-    getSlaPolicies(),
-  ]);
+  const [, { t }] = await Promise.all([requireRole("ADMIN"), getServerI18n()]);
+  const policies = await getSlaPolicies();
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">

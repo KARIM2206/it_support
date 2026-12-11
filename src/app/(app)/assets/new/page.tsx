@@ -8,11 +8,8 @@ import { AssetForm } from "@/components/assets/AssetForm";
 import { TableSkeleton } from "@/components/shared/feedback";
 
 async function NewAssetContent() {
-  const [, { t }, options] = await Promise.all([
-    requireRole("ADMIN"),
-    getServerI18n(),
-    getAssetFormOptions(),
-  ]);
+  const [, { t }] = await Promise.all([requireRole("ADMIN"), getServerI18n()]);
+  const options = await getAssetFormOptions();
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
