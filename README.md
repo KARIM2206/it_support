@@ -257,6 +257,7 @@ See the full walkthrough and Q&A in [`docs/interview-guide.md`](docs/interview-g
 
 ## 15. Detailed Documentation Index (`docs/`)
 
+- [`docs/stakeholders-and-feature-cycles.md`](docs/stakeholders-and-feature-cycles.md) — دليل أصحاب المصلحة (`USER`, `TECHNICIAN`, `ADMIN`) ودورة حياة كل ميزة والتفاعل بينهم (Arabic + Mermaid diagrams)
 - [`docs/architecture.md`](docs/architecture.md) — System architecture, Server Action security pipeline, and ERD
 - [`docs/ticket-lifecycle.md`](docs/ticket-lifecycle.md) — Status transitions, SLA math, and resolution guards
 - [`docs/troubleshooting-scenarios.md`](docs/troubleshooting-scenarios.md) — All 8 seeded Windows & network troubleshooting cases
