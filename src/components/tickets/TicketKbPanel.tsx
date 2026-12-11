@@ -9,6 +9,7 @@ import {
 } from "@/server/tickets/kb-links";
 import { Button, Card } from "@/components/ui/primitives";
 import { useToast } from "@/components/motion/Toaster";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export function TicketKbPanel({
   ticketId,
@@ -32,6 +33,7 @@ export function TicketKbPanel({
   }>;
 }) {
   const { toast } = useToast();
+  const { t } = useI18n();
   const [isPending, startTransition] = useTransition();
 
   if (!canManageLinks && linkedArticles.length === 0) {
@@ -59,13 +61,15 @@ export function TicketKbPanel({
       <div className="flex items-center gap-2">
         <BookOpen className="h-4 w-4 text-blue-600" aria-hidden="true" />
         <h2 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">
-          {canManageLinks ? "Knowledge Base" : "Helpful KB Articles"}
+          {canManageLinks ? t("nav.kb") : t("kb.helpful")}
         </h2>
       </div>
 
       {linkedArticles.length > 0 ? (
         <div className="space-y-1.5">
-          <p className="text-[11px] font-medium text-zinc-500">Linked</p>
+          <p className="text-[11px] font-medium text-zinc-500">
+            {t("kb.linked")}
+          </p>
           {linkedArticles.map((art) => (
             <div
               key={art.id}
@@ -93,13 +97,13 @@ export function TicketKbPanel({
           ))}
         </div>
       ) : (
-        <p className="text-xs text-zinc-500">No articles linked yet.</p>
+        <p className="text-xs text-zinc-500">{t("kb.noneLinked")}</p>
       )}
 
       {canManageLinks && suggestedArticles.length > 0 ? (
         <div className="space-y-1.5 border-t border-zinc-100 pt-2.5 dark:border-zinc-800">
           <p className="text-[11px] font-medium text-zinc-500">
-            Suggested playbooks
+            {t("kb.suggested")}
           </p>
           {suggestedArticles.map((art) => (
             <div
@@ -108,6 +112,7 @@ export function TicketKbPanel({
             >
               <Link
                 href={`/kb/${art.id}`}
+                dir="auto"
                 className="text-zinc-800 hover:text-blue-600 dark:text-zinc-200"
               >
                 {art.title}
@@ -121,7 +126,7 @@ export function TicketKbPanel({
                 className="h-6 px-2 text-[11px]"
               >
                 <Link2 className="h-3 w-3" aria-hidden="true" />
-                Link
+                {t("kb.link")}
               </Button>
             </div>
           ))}

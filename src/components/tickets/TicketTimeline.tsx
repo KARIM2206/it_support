@@ -8,6 +8,7 @@ import { addCommentAction } from "@/server/tickets/actions";
 import { Button, Card, FieldError, Textarea } from "@/components/ui/primitives";
 import { MOTION_TRANSITION } from "@/components/motion/config";
 import { useToast } from "@/components/motion/Toaster";
+import { useI18n } from "@/i18n/I18nProvider";
 import { formatCairoDateTime } from "@/lib/utils";
 
 export function TicketTimeline({
@@ -20,6 +21,7 @@ export function TicketTimeline({
   canPostInternal: boolean;
 }) {
   const { toast } = useToast();
+  const { t } = useI18n();
   const [body, setBody] = useState("");
   const [isInternal, setIsInternal] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +50,7 @@ export function TicketTimeline({
   return (
     <Card className="p-5">
       <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-        Activity &amp; Communication Timeline
+        {t("tickets.timelineTitle")}
       </h2>
 
       <ol className="mt-4 space-y-3">
@@ -111,7 +113,8 @@ export function TicketTimeline({
                     </span>
                     {entry.isInternal ? (
                       <span className="inline-flex items-center gap-1 rounded bg-amber-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100">
-                        <Lock className="h-2.5 w-2.5" /> Internal Note (IT Only)
+                        <Lock className="h-2.5 w-2.5" />{" "}
+                        {t("tickets.internalOnly")}
                       </span>
                     ) : null}
                   </div>
@@ -147,7 +150,7 @@ export function TicketTimeline({
                   : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300"
               }`}
             >
-              Public Reply
+              {t("tickets.publicReply")}
             </button>
             <button
               type="button"
@@ -159,7 +162,7 @@ export function TicketTimeline({
               }`}
             >
               <Lock className="h-3 w-3" aria-hidden="true" />
-              Internal Note
+              {t("tickets.internalNote")}
             </button>
           </div>
         ) : null}
@@ -167,13 +170,15 @@ export function TicketTimeline({
         <Textarea
           dir="auto"
           rows={3}
-          aria-label={isInternal ? "Add internal note" : "Add reply"}
+          aria-label={
+            isInternal ? t("tickets.internalNote") : t("tickets.publicReply")
+          }
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder={
             isInternal
-              ? "Write an internal technician note (hidden from the requester)..."
-              : "Write a reply to the ticket..."
+              ? t("tickets.internalPlaceholder")
+              : t("tickets.replyPlaceholder")
           }
           className={
             isInternal
@@ -185,7 +190,7 @@ export function TicketTimeline({
 
         <div className="flex justify-end">
           <Button type="submit" size="sm" loading={isPending}>
-            {isInternal ? "Save Internal Note" : "Post Reply"}
+            {isInternal ? t("tickets.saveInternal") : t("tickets.postReply")}
           </Button>
         </div>
       </form>

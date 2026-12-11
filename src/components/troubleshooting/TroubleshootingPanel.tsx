@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/primitives";
 import { Collapse } from "@/components/motion/Collapse";
 import { useToast } from "@/components/motion/Toaster";
+import { useI18n } from "@/i18n/I18nProvider";
 import { formatCairoDateTime } from "@/lib/utils";
 import { formatIssueTypeLabel } from "@/components/tickets/badges";
 
@@ -137,6 +138,7 @@ export function TroubleshootingPanel({
   existingCase: TroubleshootingCaseData | null;
 }) {
   const { toast } = useToast();
+  const { t } = useI18n();
   const [isPending, startTransition] = useTransition();
 
   // Start Case state
@@ -270,13 +272,8 @@ export function TroubleshootingPanel({
               <Terminal className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold">
-                Troubleshooting Case (Internal IT Documentation)
-              </h2>
-              <p className="text-xs text-zinc-500">
-                Document diagnostic commands, outputs, root cause, and fix.
-                Hidden from end users.
-              </p>
+              <h2 className="text-sm font-semibold">{t("ts.panelTitle")}</h2>
+              <p className="text-xs text-zinc-500">{t("ts.panelDesc")}</p>
             </div>
           </div>
           <Button
@@ -286,7 +283,7 @@ export function TroubleshootingPanel({
             onClick={() => setShowStartForm((v) => !v)}
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            {showStartForm ? "Cancel" : "Start Troubleshooting"}
+            {showStartForm ? t("common.cancel") : t("ts.startButton")}
           </Button>
         </div>
 
@@ -350,7 +347,7 @@ export function TroubleshootingPanel({
             <FieldError message={caseError} />
             <div className="flex justify-end">
               <Button type="submit" size="sm" loading={isPending}>
-                Create Case
+                {t("ts.createCase")}
               </Button>
             </div>
           </form>
@@ -368,27 +365,29 @@ export function TroubleshootingPanel({
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-semibold">Troubleshooting Case</h2>
+              <h2 className="text-sm font-semibold">
+                {t("nav.troubleshooting")}
+              </h2>
               <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
                 {formatIssueTypeLabel(existingCase.issueType)}
               </span>
               {existingCase.solvedAt ? (
                 <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
-                  Solved
+                  {t("ts.solved")}
                 </span>
               ) : (
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-                  In Investigation
+                  {t("ts.investigating")}
                 </span>
               )}
             </div>
             <p className="text-xs text-zinc-500">
-              Lead technician: {existingCase.technician.name} ·{" "}
+              {existingCase.technician.name} ·{" "}
               <Link
                 href={`/troubleshooting/${existingCase.id}`}
                 className="text-blue-600 hover:underline dark:text-blue-400"
               >
-                Open full case report
+                {t("ts.openFullReport")}
               </Link>
             </p>
           </div>
@@ -400,7 +399,7 @@ export function TroubleshootingPanel({
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
           >
             <BookPlus className="h-3.5 w-3.5" aria-hidden="true" />
-            Create KB Article from Case
+            {t("ts.createKb")}
           </Link>
         ) : null}
       </div>
@@ -409,7 +408,7 @@ export function TroubleshootingPanel({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">
-            Diagnostic Steps &amp; Evidence ({existingCase.steps.length})
+            {t("ts.steps")} ({existingCase.steps.length})
           </h3>
           <Button
             type="button"
@@ -418,7 +417,7 @@ export function TroubleshootingPanel({
             onClick={() => setShowStepForm((v) => !v)}
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            {showStepForm ? "Close Step Form" : "Add Diagnostic Step"}
+            {showStepForm ? t("ts.closeStepForm") : t("ts.addStep")}
           </Button>
         </div>
 
@@ -635,10 +634,10 @@ export function TroubleshootingPanel({
                 size="sm"
                 onClick={() => setShowStepForm(false)}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button type="submit" size="sm" loading={isPending}>
-                Save Step
+                {t("ts.saveStep")}
               </Button>
             </div>
           </form>
@@ -728,7 +727,7 @@ export function TroubleshootingPanel({
             loading={isPending}
             onClick={() => handleUpdateCase()}
           >
-            Save Progress
+            {t("ts.saveProgress")}
           </Button>
           <Button
             type="button"
@@ -737,7 +736,7 @@ export function TroubleshootingPanel({
             loading={isPending}
             onClick={() => handleUpdateCase(true)}
           >
-            Save &amp; Mark Case Solved
+            {t("ts.saveMarkSolved")}
           </Button>
         </div>
       </div>

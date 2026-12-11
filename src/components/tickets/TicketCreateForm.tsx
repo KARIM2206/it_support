@@ -16,6 +16,7 @@ import {
 import { Collapse } from "@/components/motion/Collapse";
 import { SuccessCheck } from "@/components/motion/SuccessCheck";
 import { useToast } from "@/components/motion/Toaster";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export function TicketCreateForm({
   assets,
@@ -30,6 +31,7 @@ export function TicketCreateForm({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = useI18n();
   const [kind, setKind] = useState<"INCIDENT" | "REQUEST">("INCIDENT");
   const [requestType, setRequestType] = useState("SOFTWARE_INSTALL");
   const [category, setCategory] = useState("NETWORK");
@@ -82,12 +84,12 @@ export function TicketCreateForm({
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         {/* Incident vs Service Request Toggle */}
         <div>
-          <Label>Ticket classification</Label>
+          <Label>{t("tickets.classification")}</Label>
           <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
               onClick={() => setKind("INCIDENT")}
-              className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors ${
+              className={`flex items-start gap-3 rounded-xl border p-3.5 text-start transition-colors ${
                 kind === "INCIDENT"
                   ? "border-blue-500 bg-blue-50/70 dark:border-blue-500 dark:bg-blue-950/40"
                   : "border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50"
@@ -95,9 +97,9 @@ export function TicketCreateForm({
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
               <div>
-                <p className="text-sm font-semibold">Incident</p>
+                <p className="text-sm font-semibold">{t("kind.INCIDENT")}</p>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Something is broken or degraded (network outage, error, crash)
+                  {t("tickets.incidentDesc")}
                 </p>
               </div>
             </button>
@@ -105,7 +107,7 @@ export function TicketCreateForm({
             <button
               type="button"
               onClick={() => setKind("REQUEST")}
-              className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors ${
+              className={`flex items-start gap-3 rounded-xl border p-3.5 text-start transition-colors ${
                 kind === "REQUEST"
                   ? "border-blue-500 bg-blue-50/70 dark:border-blue-500 dark:bg-blue-950/40"
                   : "border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50"
@@ -113,9 +115,9 @@ export function TicketCreateForm({
             >
               <Wrench className="mt-0.5 h-4 w-4 shrink-0 text-violet-600" />
               <div>
-                <p className="text-sm font-semibold">Service Request</p>
+                <p className="text-sm font-semibold">{t("kind.REQUEST")}</p>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Request access, password reset, software installation, or gear
+                  {t("tickets.requestDesc")}
                 </p>
               </div>
             </button>
@@ -124,7 +126,9 @@ export function TicketCreateForm({
 
         <Collapse open={kind === "REQUEST"}>
           <div>
-            <Label htmlFor="ticket-request-type">Service request type</Label>
+            <Label htmlFor="ticket-request-type">
+              {t("tickets.requestType")}
+            </Label>
             <Select
               id="ticket-request-type"
               value={requestType}
@@ -150,7 +154,7 @@ export function TicketCreateForm({
           <div className="grid grid-cols-1 gap-4 rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-800/40">
             <div>
               <Label htmlFor="ticket-requester">
-                Requester (log on behalf of caller)
+                {t("tickets.requesterOnBehalf")}
               </Label>
               <Select
                 id="ticket-requester"
@@ -174,7 +178,9 @@ export function TicketCreateForm({
               </Select>
             </div>
             <div>
-              <Label htmlFor="ticket-channel">Intake channel</Label>
+              <Label htmlFor="ticket-channel">
+                {t("tickets.intakeChannel")}
+              </Label>
               <Select
                 id="ticket-channel"
                 value={channel}
@@ -192,44 +198,46 @@ export function TicketCreateForm({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <Label htmlFor="ticket-category">Category</Label>
+            <Label htmlFor="ticket-category">{t("tickets.colCategory")}</Label>
             <Select
               id="ticket-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               className="mt-1.5"
             >
-              <option value="NETWORK">Network</option>
-              <option value="HARDWARE">Hardware</option>
-              <option value="SOFTWARE">Software</option>
-              <option value="ACCOUNT">Account &amp; Access</option>
+              <option value="NETWORK">{t("category.NETWORK")}</option>
+              <option value="HARDWARE">{t("category.HARDWARE")}</option>
+              <option value="SOFTWARE">{t("category.SOFTWARE")}</option>
+              <option value="ACCOUNT">{t("category.ACCOUNT")}</option>
             </Select>
           </div>
 
           <div>
-            <Label htmlFor="ticket-priority">Priority</Label>
+            <Label htmlFor="ticket-priority">{t("tickets.colPriority")}</Label>
             <Select
               id="ticket-priority"
               value={priority}
               onChange={(e) => setPriority(e.target.value)}
               className="mt-1.5"
             >
-              <option value="LOW">Low (24h resp / 72h resolve)</option>
-              <option value="MEDIUM">Medium (8h resp / 24h resolve)</option>
-              <option value="HIGH">High (4h resp / 8h resolve)</option>
-              <option value="CRITICAL">Critical (1h resp / 4h resolve)</option>
+              <option value="LOW">{t("priority.LOW")} (24h / 72h)</option>
+              <option value="MEDIUM">{t("priority.MEDIUM")} (8h / 24h)</option>
+              <option value="HIGH">{t("priority.HIGH")} (4h / 8h)</option>
+              <option value="CRITICAL">
+                {t("priority.CRITICAL")} (1h / 4h)
+              </option>
             </Select>
           </div>
 
           <div>
-            <Label htmlFor="ticket-asset">Affected device (optional)</Label>
+            <Label htmlFor="ticket-asset">{t("tickets.affectedDevice")}</Label>
             <Select
               id="ticket-asset"
               value={assetId}
               onChange={(e) => setAssetId(e.target.value)}
               className="mt-1.5"
             >
-              <option value="">None / Not applicable</option>
+              <option value="">{t("tickets.noneApplicable")}</option>
               {assets.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.assetTag} · {a.name}
@@ -240,7 +248,7 @@ export function TicketCreateForm({
         </div>
 
         <div>
-          <Label htmlFor="ticket-title">Subject / short summary</Label>
+          <Label htmlFor="ticket-title">{t("tickets.subjectLabel")}</Label>
           <Input
             id="ticket-title"
             dir="auto"
@@ -260,8 +268,8 @@ export function TicketCreateForm({
         <div>
           <Label htmlFor="ticket-description">
             {kind === "INCIDENT"
-              ? "Symptoms, error messages, and when it started"
-              : "Details and business justification"}
+              ? t("tickets.symptomsLabel")
+              : t("tickets.justificationLabel")}
           </Label>
           <Textarea
             id="ticket-description"
@@ -289,7 +297,7 @@ export function TicketCreateForm({
 
         <div className="flex items-center justify-between gap-3 pt-2">
           <div>
-            {savedId ? <SuccessCheck label="Ticket submitted" /> : null}
+            {savedId ? <SuccessCheck label={t("tickets.submitted")} /> : null}
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -297,10 +305,10 @@ export function TicketCreateForm({
               variant="outline"
               onClick={() => router.back()}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" loading={isPending}>
-              Submit Ticket
+              {t("tickets.submit")}
             </Button>
           </div>
         </div>

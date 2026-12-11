@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { requireRole } from "@/lib/session";
+import { getServerI18n } from "@/i18n/server";
 import { listAuditLogs } from "@/server/admin/queries";
 import { AuditLogViewer } from "@/components/admin/AuditLogViewer";
 import { Pagination, TableSkeleton } from "@/components/shared/feedback";
@@ -9,9 +10,10 @@ async function AuditLogContent({
 }: {
   searchParamsPromise: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [, rawParams] = await Promise.all([
+  const [, rawParams, { t }] = await Promise.all([
     requireRole("ADMIN"),
     searchParamsPromise,
+    getServerI18n(),
   ]);
   const data = await listAuditLogs(rawParams);
 
@@ -29,12 +31,10 @@ async function AuditLogContent({
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">
-          System Audit Log
+          {t("auditAdmin.title")}
         </h1>
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          Immutable server-side record of authentication events, ticket
-          workflows, troubleshooting evidence, asset changes, and admin actions
-          ({data.totalItems} entries).
+          {t("auditAdmin.subtitle")} ({data.totalItems})
         </p>
       </div>
 

@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/primitives";
 import { Modal } from "@/components/motion/Modal";
 import { useToast } from "@/components/motion/Toaster";
+import { useI18n } from "@/i18n/I18nProvider";
 import { formatCairoDateTime } from "@/lib/utils";
 
 export interface DirectoryUserRow {
@@ -55,6 +56,7 @@ export function UserDirectoryClient({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { toast } = useToast();
+  const { t } = useI18n();
   const [isPending, startTransition] = useTransition();
 
   const [q, setQ] = useState(filters.q ?? "");
@@ -140,18 +142,17 @@ export function UserDirectoryClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">
-            Users &amp; Account Administration
+            {t("users.title")}
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Internal employee directory, account lockout resolution, and RBAC
-            role administration (simulated internal directory — not AD-linked).
+            {t("users.subtitle")}
           </p>
         </div>
 
         {isAdmin ? (
           <Button type="button" onClick={() => setCreateOpen(true)}>
             <UserPlus className="h-4 w-4" aria-hidden="true" />
-            Create User Account
+            {t("users.createButton")}
           </Button>
         ) : null}
       </div>
@@ -166,17 +167,17 @@ export function UserDirectoryClient({
             className="flex gap-1.5 sm:col-span-2"
           >
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-2.5 left-2.5 h-4 w-4 text-zinc-400" />
+              <Search className="pointer-events-none absolute start-2.5 top-2.5 h-4 w-4 text-zinc-400" />
               <Input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Search name, email, job title..."
-                aria-label="Search users"
-                className="pl-8"
+                placeholder={t("users.searchPlaceholder")}
+                aria-label={t("users.searchPlaceholder")}
+                className="ps-8"
               />
             </div>
             <Button type="submit" variant="secondary" loading={isPending}>
-              Search
+              {t("common.search")}
             </Button>
           </form>
 
@@ -187,10 +188,10 @@ export function UserDirectoryClient({
               updateFilter({ role: e.target.value || undefined })
             }
           >
-            <option value="">All Roles</option>
-            <option value="ADMIN">Admin</option>
-            <option value="TECHNICIAN">Technician</option>
-            <option value="USER">Employee (USER)</option>
+            <option value="">{t("users.allRoles")}</option>
+            <option value="ADMIN">{t("role.ADMIN")}</option>
+            <option value="TECHNICIAN">{t("role.TECHNICIAN")}</option>
+            <option value="USER">{t("role.USER")}</option>
           </Select>
 
           <Select
@@ -200,10 +201,10 @@ export function UserDirectoryClient({
               updateFilter({ status: e.target.value || undefined })
             }
           >
-            <option value="">All Account States</option>
-            <option value="ACTIVE">Active</option>
-            <option value="LOCKED">Locked</option>
-            <option value="DISABLED">Disabled</option>
+            <option value="">{t("users.allStates")}</option>
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="LOCKED">LOCKED</option>
+            <option value="DISABLED">DISABLED</option>
           </Select>
 
           <Select
@@ -213,7 +214,7 @@ export function UserDirectoryClient({
               updateFilter({ departmentId: e.target.value || undefined })
             }
           >
-            <option value="">All Departments</option>
+            <option value="">{t("assets.allDepartments")}</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
@@ -225,16 +226,16 @@ export function UserDirectoryClient({
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-start text-xs">
             <thead className="border-b border-zinc-200 bg-zinc-50 font-medium text-zinc-500 uppercase dark:border-zinc-800 dark:bg-zinc-800/50">
               <tr>
-                <th className="px-4 py-3">Employee</th>
-                <th className="px-4 py-3">Department / Title</th>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Account Status</th>
-                <th className="px-4 py-3">Devices / Tickets</th>
-                <th className="px-4 py-3">Last Sign-In</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-4 py-3">{t("users.colEmployee")}</th>
+                <th className="px-4 py-3">{t("users.colDeptTitle")}</th>
+                <th className="px-4 py-3">{t("users.colRole")}</th>
+                <th className="px-4 py-3">{t("users.colStatus")}</th>
+                <th className="px-4 py-3">{t("users.colAssetsTickets")}</th>
+                <th className="px-4 py-3">{t("users.colLastSignIn")}</th>
+                <th className="px-4 py-3 text-end">{t("users.colActions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -310,7 +311,7 @@ export function UserDirectoryClient({
                     <td className="px-4 py-3 whitespace-nowrap text-zinc-500">
                       {formatCairoDateTime(u.lastLoginAt)}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-end">
                       {techCanUnlock ? (
                         <Button
                           type="button"
@@ -320,7 +321,7 @@ export function UserDirectoryClient({
                           onClick={() => handleStatusChange(u.id, "ACTIVE")}
                         >
                           <LockOpen className="h-3.5 w-3.5" />
-                          Unlock
+                          {t("users.unlock")}
                         </Button>
                       ) : null}
 
@@ -335,7 +336,7 @@ export function UserDirectoryClient({
                               onClick={() => handleStatusChange(u.id, "ACTIVE")}
                             >
                               <LockOpen className="h-3.5 w-3.5" />
-                              Unlock
+                              {t("users.unlock")}
                             </Button>
                           ) : null}
                           {u.status === "DISABLED" ? (
@@ -346,7 +347,7 @@ export function UserDirectoryClient({
                               disabled={isPending}
                               onClick={() => handleStatusChange(u.id, "ACTIVE")}
                             >
-                              Enable
+                              {t("users.enable")}
                             </Button>
                           ) : (
                             <Button
@@ -358,7 +359,7 @@ export function UserDirectoryClient({
                                 handleStatusChange(u.id, "DISABLED")
                               }
                             >
-                              Disable
+                              {t("users.disable")}
                             </Button>
                           )}
                         </div>

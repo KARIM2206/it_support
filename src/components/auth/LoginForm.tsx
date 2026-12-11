@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck, KeyRound } from "lucide-react";
+import type { TranslationKey } from "@/i18n/dictionaries";
+import { useI18n } from "@/i18n/I18nProvider";
 import { loginWithCredentials } from "@/server/auth/actions";
 import {
   Button,
@@ -12,16 +14,26 @@ import {
   Label,
 } from "@/components/ui/primitives";
 import { Collapse } from "@/components/motion/Collapse";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 
-const DEMO_ACCOUNTS = [
-  { label: "Admin", email: "admin@example.com", role: "ADMIN" },
-  { label: "Tech L1", email: "tech1@example.com", role: "TECHNICIAN" },
-  { label: "Employee", email: "user1@example.com", role: "USER" },
-  { label: "Locked", email: "user4@example.com", role: "LOCKED" },
+const DEMO_ACCOUNTS: Array<{
+  labelKey: TranslationKey;
+  email: string;
+  role: string;
+}> = [
+  { labelKey: "login.demoAdmin", email: "admin@example.com", role: "ADMIN" },
+  {
+    labelKey: "login.demoTech",
+    email: "tech1@example.com",
+    role: "TECHNICIAN",
+  },
+  { labelKey: "login.demoUser", email: "user1@example.com", role: "USER" },
+  { labelKey: "login.demoLocked", email: "user4@example.com", role: "LOCKED" },
 ];
 
 export function LoginForm() {
   const router = useRouter();
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -48,18 +60,21 @@ export function LoginForm() {
   return (
     <div className="w-full max-w-md space-y-4">
       <Card className="p-6 sm:p-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
-            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <h1 className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+                {t("appName")}
+              </h1>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                {t("login.subtitle")}
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-              IT Service Desk
-            </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Sign in with your internal corporate account
-            </p>
-          </div>
+          <LanguageSwitcher />
         </div>
 
         <Collapse open={Boolean(error)}>
@@ -75,11 +90,12 @@ export function LoginForm() {
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
           <div>
-            <Label htmlFor="login-email">Work email</Label>
+            <Label htmlFor="login-email">{t("login.email")}</Label>
             <Input
               id="login-email"
               name="email"
               type="email"
+              dir="ltr"
               autoComplete="email"
               required
               placeholder="name@example.com"
@@ -93,11 +109,12 @@ export function LoginForm() {
           </div>
 
           <div>
-            <Label htmlFor="login-password">Password</Label>
+            <Label htmlFor="login-password">{t("login.password")}</Label>
             <Input
               id="login-password"
               name="password"
               type="password"
+              dir="ltr"
               autoComplete="current-password"
               required
               placeholder="••••••••••"
@@ -121,15 +138,15 @@ export function LoginForm() {
             className="w-full"
             size="lg"
           >
-            Sign in
+            {t("login.submit")}
           </Button>
         </form>
       </Card>
 
       <Card className="p-4">
         <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
-          <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Demo quick-fill (password: Demo@12345)</span>
+          <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{t("login.demoHint")}</span>
         </div>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {DEMO_ACCOUNTS.map((acc) => (
@@ -143,7 +160,7 @@ export function LoginForm() {
               }}
               className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-zinc-800 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:border-blue-700"
             >
-              {acc.label} ({acc.role})
+              {t(acc.labelKey)} ({acc.role})
             </button>
           ))}
         </div>

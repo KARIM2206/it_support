@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requireRole } from "@/lib/session";
+import { getServerI18n } from "@/i18n/server";
 import { getAssetDetail, getAssetFormOptions } from "@/server/assets/queries";
 import { AssetForm } from "@/components/assets/AssetForm";
 import { TableSkeleton } from "@/components/shared/feedback";
@@ -17,9 +18,10 @@ async function EditAssetContent({
 }: {
   paramsPromise: Promise<{ id: string }>;
 }) {
-  const [user, { id }] = await Promise.all([
+  const [user, { id }, { t }] = await Promise.all([
     requireRole("ADMIN"),
     paramsPromise,
+    getServerI18n(),
   ]);
   const [detail, options] = await Promise.all([
     getAssetDetail(user, id),
@@ -36,11 +38,11 @@ async function EditAssetContent({
           href={`/assets/${a.id}`}
           className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to {a.assetTag}
+          <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+          {a.assetTag}
         </Link>
         <h1 className="mt-2 text-xl font-semibold tracking-tight">
-          Edit IT Asset · {a.assetTag}
+          {t("assets.editTitle")} · {a.assetTag}
         </h1>
       </div>
 

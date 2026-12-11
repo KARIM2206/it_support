@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { RotateCcw, Search } from "lucide-react";
 import { Button, Card, Input, Select } from "@/components/ui/primitives";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export function KbFiltersBar({
   filters,
@@ -13,6 +14,7 @@ export function KbFiltersBar({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { t } = useI18n();
   const [q, setQ] = useState(filters.q ?? "");
   const [isPending, startTransition] = useTransition();
 
@@ -39,17 +41,17 @@ export function KbFiltersBar({
           className="flex gap-1.5 sm:col-span-3"
         >
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-2.5 left-2.5 h-4 w-4 text-zinc-400" />
+            <Search className="pointer-events-none absolute start-2.5 top-2.5 h-4 w-4 text-zinc-400" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search playbooks by symptom, 169.254, dns, rdp, printer, tag..."
-              aria-label="Search knowledge base"
-              className="pl-8"
+              placeholder={t("kb.searchPlaceholder")}
+              aria-label={t("kb.searchPlaceholder")}
+              className="ps-8"
             />
           </div>
           <Button type="submit" variant="secondary" loading={isPending}>
-            Search
+            {t("common.search")}
           </Button>
         </form>
 
@@ -58,11 +60,11 @@ export function KbFiltersBar({
           value={filters.category ?? ""}
           onChange={(e) => update({ category: e.target.value || undefined })}
         >
-          <option value="">All Categories</option>
-          <option value="NETWORK">Network</option>
-          <option value="HARDWARE">Hardware</option>
-          <option value="SOFTWARE">Software</option>
-          <option value="ACCOUNT">Account</option>
+          <option value="">{t("tickets.allCategories")}</option>
+          <option value="NETWORK">{t("category.NETWORK")}</option>
+          <option value="HARDWARE">{t("category.HARDWARE")}</option>
+          <option value="SOFTWARE">{t("category.SOFTWARE")}</option>
+          <option value="ACCOUNT">{t("category.ACCOUNT")}</option>
         </Select>
 
         <div className="flex gap-1.5">
@@ -71,7 +73,7 @@ export function KbFiltersBar({
             value={filters.issueType ?? ""}
             onChange={(e) => update({ issueType: e.target.value || undefined })}
           >
-            <option value="">All Scenarios</option>
+            <option value="">{t("ts.allScenarios")}</option>
             <option value="DHCP">DHCP / APIPA</option>
             <option value="DNS">DNS</option>
             <option value="IP_CONFIGURATION">IP Config</option>
@@ -89,7 +91,7 @@ export function KbFiltersBar({
               setQ("");
               router.push(pathname);
             }}
-            title="Reset filters"
+            title={t("common.resetFilters")}
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </Button>

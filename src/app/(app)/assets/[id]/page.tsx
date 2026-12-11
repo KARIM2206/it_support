@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { can } from "@/domain/permissions";
 import { requireUser } from "@/lib/session";
+import { getServerI18n } from "@/i18n/server";
 import { getAssetDetail } from "@/server/assets/queries";
 import { Card } from "@/components/ui/primitives";
 import {
@@ -28,7 +29,11 @@ async function AssetDetailContent({
 }: {
   paramsPromise: Promise<{ id: string }>;
 }) {
-  const [user, { id }] = await Promise.all([requireUser(), paramsPromise]);
+  const [user, { id }, { t }] = await Promise.all([
+    requireUser(),
+    paramsPromise,
+    getServerI18n(),
+  ]);
   const detail = await getAssetDetail(user, id);
   if (!detail) notFound();
 
@@ -42,8 +47,8 @@ async function AssetDetailContent({
             href="/assets"
             className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Assets
+            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+            {t("assets.back")}
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="font-mono text-sm font-bold text-blue-600 dark:text-blue-400">
@@ -69,7 +74,7 @@ async function AssetDetailContent({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="space-y-2 p-4 text-xs">
           <h2 className="font-semibold tracking-wider text-zinc-500 uppercase">
-            Hardware &amp; OS
+            {t("assets.hardwareOs")}
           </h2>
           <p>
             <span className="text-zinc-500">Type:</span> {asset.type}
@@ -104,7 +109,7 @@ async function AssetDetailContent({
 
         <Card className="space-y-2 p-4 text-xs">
           <h2 className="font-semibold tracking-wider text-zinc-500 uppercase">
-            Network &amp; Location
+            {t("assets.networkLocation")}
           </h2>
           <p>
             <span className="text-zinc-500">IPv4 Address:</span>{" "}
@@ -128,13 +133,13 @@ async function AssetDetailContent({
 
         <Card className="space-y-2 p-4 text-xs">
           <h2 className="font-semibold tracking-wider text-zinc-500 uppercase">
-            Assignment &amp; Lifecycle
+            {t("assets.assignmentLifecycle")}
           </h2>
           <p>
             <span className="text-zinc-500">Assigned to:</span>{" "}
             {asset.assignedTo
               ? `${asset.assignedTo.name} (${asset.assignedTo.email})`
-              : "Shared / Unassigned"}
+              : t("assets.sharedUnassigned")}
           </p>
           <p>
             <span className="text-zinc-500">Purchase Date:</span>{" "}
@@ -150,7 +155,7 @@ async function AssetDetailContent({
       {/* Linked Ticket History */}
       <Card className="p-5">
         <h2 className="text-sm font-semibold">
-          Linked Support Ticket History ({tickets.length})
+          {t("assets.ticketHistory")} ({tickets.length})
         </h2>
         {tickets.length === 0 ? (
           <p className="mt-2 text-xs text-zinc-500">
@@ -194,7 +199,7 @@ async function AssetDetailContent({
 
       {changeHistory.length > 0 ? (
         <Card className="p-5">
-          <h2 className="text-sm font-semibold">Asset Audit Trail</h2>
+          <h2 className="text-sm font-semibold">{t("assets.auditTrail")}</h2>
           <ul className="mt-3 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
             {changeHistory.map((h) => (
               <li key={h.id}>

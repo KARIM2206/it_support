@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BookPlus, ExternalLink } from "lucide-react";
 import { requireRole } from "@/lib/session";
+import { getServerI18n } from "@/i18n/server";
 import { getTroubleshootingCaseDetail } from "@/server/troubleshooting/queries";
 import { Card } from "@/components/ui/primitives";
 import {
@@ -18,9 +19,10 @@ async function CaseReportContent({
 }: {
   paramsPromise: Promise<{ id: string }>;
 }) {
-  const [user, { id }] = await Promise.all([
+  const [user, { id }, { t }] = await Promise.all([
     requireRole("TECHNICIAN", "ADMIN"),
     paramsPromise,
+    getServerI18n(),
   ]);
 
   const c = await getTroubleshootingCaseDetail(user, id);
@@ -35,8 +37,8 @@ async function CaseReportContent({
           href="/troubleshooting"
           className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Troubleshooting Cases
+          <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+          {t("ts.back")}
         </Link>
 
         <div className="flex items-center gap-2">
@@ -44,7 +46,7 @@ async function CaseReportContent({
             href={`/tickets/${c.ticket.id}`}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
           >
-            Open Ticket {ticketNumber}
+            {t("ts.openTicket")} {ticketNumber}
             <ExternalLink className="h-3.5 w-3.5" />
           </Link>
           {c.solvedAt ? (
@@ -53,7 +55,7 @@ async function CaseReportContent({
               className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-medium text-white hover:bg-blue-700"
             >
               <BookPlus className="h-3.5 w-3.5" />
-              Create KB Article
+              {t("ts.createKb")}
             </Link>
           ) : null}
         </div>
@@ -68,7 +70,7 @@ async function CaseReportContent({
           <PriorityBadge priority={c.ticket.priority} />
           {c.solvedAt ? (
             <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
-              Solved {formatCairoDateTime(c.solvedAt)}
+              {t("ts.solved")} · {formatCairoDateTime(c.solvedAt)}
             </span>
           ) : null}
         </div>
@@ -92,7 +94,7 @@ async function CaseReportContent({
         <div className="grid grid-cols-1 gap-4 border-t border-zinc-200 pt-4 sm:grid-cols-2 dark:border-zinc-800">
           <div>
             <h2 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">
-              Observed Symptoms
+              {t("ts.symptoms")}
             </h2>
             <p dir="auto" className="mt-1 text-sm whitespace-pre-wrap">
               {c.symptoms}
@@ -100,7 +102,7 @@ async function CaseReportContent({
           </div>
           <div>
             <h2 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">
-              Identified Root Cause
+              {t("ts.rootCause")}
             </h2>
             <p dir="auto" className="mt-1 text-sm whitespace-pre-wrap">
               {c.rootCause ?? "Investigation in progress."}
@@ -111,7 +113,7 @@ async function CaseReportContent({
 
       <Card className="space-y-4 p-6">
         <h2 className="text-sm font-semibold">
-          Diagnostic Steps &amp; Command Evidence ({c.steps.length})
+          {t("ts.steps")} ({c.steps.length})
         </h2>
         <ol className="space-y-4">
           {c.steps.map((s) => (
@@ -158,7 +160,7 @@ async function CaseReportContent({
 
       <Card className="space-y-3 p-6">
         <h2 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">
-          Applied Solution &amp; Verification
+          {t("ts.solution")}
         </h2>
         <p dir="auto" className="text-sm leading-relaxed whitespace-pre-wrap">
           {c.solution ?? "Pending final remediation."}

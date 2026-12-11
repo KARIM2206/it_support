@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Terminal } from "lucide-react";
 import { requireRole } from "@/lib/session";
+import { getServerI18n } from "@/i18n/server";
 import { listTroubleshootingCases } from "@/server/troubleshooting/queries";
 import { Card } from "@/components/ui/primitives";
 import {
@@ -19,9 +20,10 @@ async function TroubleshootingListContent({
 }: {
   searchParamsPromise: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [user, rawSearchParams] = await Promise.all([
+  const [user, rawSearchParams, { t }] = await Promise.all([
     requireRole("TECHNICIAN", "ADMIN"),
     searchParamsPromise,
+    getServerI18n(),
   ]);
 
   const data = await listTroubleshootingCases(user, rawSearchParams);
@@ -31,11 +33,10 @@ async function TroubleshootingListContent({
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">
-          Troubleshooting Cases &amp; Diagnostic Evidence
+          {t("ts.title")}
         </h1>
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          Structured technical investigations linked to support tickets
-          (symptoms, CMD/PowerShell evidence, root cause, and remediation).
+          {t("ts.subtitle")}
         </p>
       </div>
 
@@ -47,9 +48,9 @@ async function TroubleshootingListContent({
       {data.cases.length === 0 ? (
         <EmptyState
           icon={<Terminal className="h-5 w-5" />}
-          title="No troubleshooting cases found"
-          description="Open a ticket and click 'Start Troubleshooting' to document a technical investigation."
-          actionLabel="View Tickets"
+          title={t("ts.emptyTitle")}
+          description={t("ts.emptyDesc")}
+          actionLabel={t("nav.tickets")}
           actionHref="/tickets"
         />
       ) : (
@@ -69,11 +70,11 @@ async function TroubleshootingListContent({
                     </div>
                     {c.solvedAt ? (
                       <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
-                        Solved
+                        {t("ts.solved")}
                       </span>
                     ) : (
                       <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-                        Investigating
+                        {t("ts.investigating")}
                       </span>
                     )}
                   </div>

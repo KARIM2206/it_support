@@ -5,6 +5,7 @@ import { ArrowLeft, Clock, HardDrive, User as UserIcon } from "lucide-react";
 import { can } from "@/domain/permissions";
 import { canResolveWithCase } from "@/domain/troubleshooting";
 import { requireUser } from "@/lib/session";
+import { getServerI18n } from "@/i18n/server";
 import { getTicketDetail } from "@/server/tickets/queries";
 import { Card } from "@/components/ui/primitives";
 import {
@@ -29,7 +30,11 @@ async function TicketDetailContent({
 }: {
   paramsPromise: Promise<{ id: string }>;
 }) {
-  const [user, { id }] = await Promise.all([requireUser(), paramsPromise]);
+  const [user, { id }, { t }] = await Promise.all([
+    requireUser(),
+    paramsPromise,
+    getServerI18n(),
+  ]);
   const numericId = Number(id);
   if (!Number.isSafeInteger(numericId) || numericId <= 0) {
     notFound();
@@ -69,8 +74,11 @@ async function TicketDetailContent({
           href="/tickets"
           className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Back to Tickets
+          <ArrowLeft
+            className="h-3.5 w-3.5 rtl:rotate-180"
+            aria-hidden="true"
+          />
+          {t("tickets.back")}
         </Link>
 
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
@@ -99,7 +107,7 @@ async function TicketDetailContent({
         <div className="space-y-5 lg:col-span-2">
           <Card className="p-5">
             <h2 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">
-              Reported Details
+              {t("tickets.reportedDetails")}
             </h2>
             <p
               dir="auto"
@@ -111,7 +119,7 @@ async function TicketDetailContent({
             {ticket.resolutionNote ? (
               <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-800 dark:bg-emerald-950/30">
                 <p className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
-                  Resolution Summary
+                  {t("tickets.resolutionSummary")}
                 </p>
                 <p
                   dir="auto"
@@ -160,7 +168,7 @@ async function TicketDetailContent({
           {/* Metadata & SLA Card */}
           <Card className="space-y-3 p-4 text-xs">
             <h2 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">
-              Ticket &amp; SLA Metadata
+              {t("tickets.metadataTitle")}
             </h2>
 
             <div className="space-y-2">
@@ -168,7 +176,7 @@ async function TicketDetailContent({
                 <UserIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-400" />
                 <div>
                   <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                    Requester: {ticket.requester.name}
+                    {t("tickets.requester")}: {ticket.requester.name}
                   </p>
                   <p className="text-zinc-500">
                     {ticket.requester.jobTitle ?? ticket.requester.email}
@@ -192,21 +200,29 @@ async function TicketDetailContent({
                 <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-400" />
                 <div className="space-y-1">
                   <p>
-                    <span className="text-zinc-500">Created:</span>{" "}
+                    <span className="text-zinc-500">
+                      {t("tickets.created")}:
+                    </span>{" "}
                     {formatCairoDateTime(ticket.createdAt)}
                   </p>
                   <p>
-                    <span className="text-zinc-500">Respond by:</span>{" "}
+                    <span className="text-zinc-500">
+                      {t("tickets.respondBy")}:
+                    </span>{" "}
                     {formatCairoDateTime(ticket.respondBy)}
                   </p>
                   <p>
-                    <span className="text-zinc-500">First response:</span>{" "}
+                    <span className="text-zinc-500">
+                      {t("tickets.firstResponse")}:
+                    </span>{" "}
                     {ticket.firstResponseAt
                       ? formatCairoDateTime(ticket.firstResponseAt)
-                      : "Pending"}
+                      : t("tickets.pending")}
                   </p>
                   <p>
-                    <span className="text-zinc-500">Resolve due:</span>{" "}
+                    <span className="text-zinc-500">
+                      {t("tickets.resolveDue")}:
+                    </span>{" "}
                     <strong className="text-zinc-900 dark:text-zinc-100">
                       {formatCairoDateTime(ticket.dueAt)}
                     </strong>{" "}
@@ -214,7 +230,9 @@ async function TicketDetailContent({
                   </p>
                   {ticket.resolvedAt ? (
                     <p>
-                      <span className="text-zinc-500">Resolved at:</span>{" "}
+                      <span className="text-zinc-500">
+                        {t("tickets.resolvedAt")}:
+                      </span>{" "}
                       {formatCairoDateTime(ticket.resolvedAt)}
                     </p>
                   ) : null}

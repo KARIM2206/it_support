@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/primitives";
 import { Modal } from "@/components/motion/Modal";
 import { useToast } from "@/components/motion/Toaster";
+import { useI18n } from "@/i18n/I18nProvider";
+import type { TranslationKey } from "@/i18n/dictionaries";
 
 export function TicketWorkflowControls({
   ticketId,
@@ -46,6 +48,7 @@ export function TicketWorkflowControls({
   staffUsers: Array<{ id: string; name: string; role: string }>;
 }) {
   const { toast } = useToast();
+  const { t } = useI18n();
   const [isPending, startTransition] = useTransition();
   const [resolveModalOpen, setResolveModalOpen] = useState(false);
   const [resolutionNote, setResolutionNote] = useState(
@@ -141,12 +144,12 @@ export function TicketWorkflowControls({
     <>
       <Card className="space-y-4 p-4">
         <h2 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">
-          Technician Controls
+          {t("tickets.techControls")}
         </h2>
 
         {/* Assignment */}
         <div className="space-y-2">
-          <Label>Ownership</Label>
+          <Label>{t("tickets.ownership")}</Label>
           {!isAssignedToMe ? (
             <Button
               type="button"
@@ -157,11 +160,11 @@ export function TicketWorkflowControls({
               className="w-full"
             >
               <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Assign to me
+              {t("tickets.assignToMe")}
             </Button>
           ) : (
             <p className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
-              Assigned to you
+              {t("tickets.assignedToYou")}
             </p>
           )}
 
@@ -172,7 +175,7 @@ export function TicketWorkflowControls({
               onChange={(e) => handleAdminAssign(e.target.value)}
               disabled={isPending}
             >
-              <option value="">Unassigned</option>
+              <option value="">{t("common.unassigned")}</option>
               {staffUsers.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name} ({s.role})
@@ -184,11 +187,9 @@ export function TicketWorkflowControls({
 
         {/* Status transitions */}
         <div className="space-y-2">
-          <Label>Workflow transition</Label>
+          <Label>{t("tickets.workflow")}</Label>
           {allowedNext.length === 0 ? (
-            <p className="text-xs text-zinc-500">
-              Ticket is closed (final state).
-            </p>
+            <p className="text-xs text-zinc-500">{t("tickets.closedFinal")}</p>
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {allowedNext.map((next) => (
@@ -204,8 +205,8 @@ export function TicketWorkflowControls({
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : null}
                   {next === "IN_PROGRESS" && status === "RESOLVED"
-                    ? "Reopen Ticket"
-                    : `Move to ${next.replace("_", " ")}`}
+                    ? t("tickets.reopen")
+                    : `${t("tickets.moveTo")} ${t(`status.${next}` as TranslationKey)}`}
                 </Button>
               ))}
             </div>
@@ -214,30 +215,30 @@ export function TicketWorkflowControls({
 
         {/* Priority */}
         <div className="space-y-1.5">
-          <Label htmlFor="control-priority">Priority (recomputes SLA)</Label>
+          <Label htmlFor="control-priority">{t("tickets.prioritySla")}</Label>
           <Select
             id="control-priority"
             value={priority}
             onChange={(e) => handlePriorityChange(e.target.value)}
             disabled={isPending}
           >
-            <option value="LOW">Low</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="HIGH">High</option>
-            <option value="CRITICAL">Critical</option>
+            <option value="LOW">{t("priority.LOW")}</option>
+            <option value="MEDIUM">{t("priority.MEDIUM")}</option>
+            <option value="HIGH">{t("priority.HIGH")}</option>
+            <option value="CRITICAL">{t("priority.CRITICAL")}</option>
           </Select>
         </div>
 
         {/* Linked Asset */}
         <div className="space-y-1.5">
-          <Label htmlFor="control-asset">Linked IT Asset</Label>
+          <Label htmlFor="control-asset">{t("tickets.linkedAsset")}</Label>
           <Select
             id="control-asset"
             value={assetId ?? ""}
             onChange={(e) => handleAssetChange(e.target.value)}
             disabled={isPending}
           >
-            <option value="">No linked asset</option>
+            <option value="">{t("tickets.noLinkedAsset")}</option>
             {selectableAssets.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.assetTag} · {a.name}
@@ -250,8 +251,8 @@ export function TicketWorkflowControls({
       <Modal
         open={resolveModalOpen}
         onClose={() => setResolveModalOpen(false)}
-        title="Resolve Support Ticket"
-        description="Provide a clear, employee-facing resolution summary. This note is visible to the requester."
+        title={t("tickets.resolveModalTitle")}
+        description={t("tickets.resolveModalDesc")}
       >
         <form onSubmit={handleResolveSubmit} className="space-y-4">
           {caseIncompleteReason ? (
@@ -262,7 +263,9 @@ export function TicketWorkflowControls({
           ) : null}
 
           <div>
-            <Label htmlFor="resolution-note">Resolution summary</Label>
+            <Label htmlFor="resolution-note">
+              {t("tickets.resolutionSummary")}
+            </Label>
             <Textarea
               id="resolution-note"
               dir="auto"
@@ -282,10 +285,10 @@ export function TicketWorkflowControls({
               variant="outline"
               onClick={() => setResolveModalOpen(false)}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" loading={isPending}>
-              Confirm Resolution
+              {t("tickets.confirmResolve")}
             </Button>
           </div>
         </form>

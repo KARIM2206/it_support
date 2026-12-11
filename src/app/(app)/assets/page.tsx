@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { HardDrive, PlusCircle } from "lucide-react";
 import { requireUser } from "@/lib/session";
+import { getServerI18n } from "@/i18n/server";
 import { listAssets } from "@/server/assets/queries";
 import { Card } from "@/components/ui/primitives";
 import {
@@ -21,9 +22,10 @@ async function AssetsContent({
 }: {
   searchParamsPromise: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [user, rawParams] = await Promise.all([
+  const [user, rawParams, { t }] = await Promise.all([
     requireUser(),
     searchParamsPromise,
+    getServerI18n(),
   ]);
   const data = await listAssets(user, rawParams);
 
@@ -42,10 +44,12 @@ async function AssetsContent({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">
-            {data.isStaff ? "IT Asset Inventory" : "My Assigned Devices"}
+            {data.isStaff
+              ? t("assets.inventoryTitle")
+              : t("assets.myDevicesTitle")}
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            {data.totalItems} device{data.totalItems === 1 ? "" : "s"} found
+            {data.totalItems} {t("assets.devicesFound")}
           </p>
         </div>
 
@@ -55,7 +59,7 @@ async function AssetsContent({
             className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-3.5 text-sm font-medium text-white hover:bg-blue-700"
           >
             <PlusCircle className="h-4 w-4" aria-hidden="true" />
-            Register Asset
+            {t("assets.registerButton")}
           </Link>
         ) : null}
       </div>
@@ -70,28 +74,28 @@ async function AssetsContent({
       {data.items.length === 0 ? (
         <EmptyState
           icon={<HardDrive className="h-5 w-5" />}
-          title="No assets found"
+          title={t("assets.emptyTitle")}
           description={
             data.isStaff
               ? "No devices match the active inventory filters."
               : "No corporate devices are currently assigned to your account."
           }
-          actionLabel={data.isStaff ? "Clear Filters" : undefined}
+          actionLabel={data.isStaff ? t("common.clearFilters") : undefined}
           actionHref={data.isStaff ? "/assets" : undefined}
         />
       ) : (
         <>
           <Card className="overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-start text-sm">
                 <thead className="border-b border-zinc-200 bg-zinc-50 text-xs font-medium text-zinc-500 uppercase dark:border-zinc-800 dark:bg-zinc-800/50">
                   <tr>
-                    <th className="px-4 py-3">Tag</th>
-                    <th className="px-4 py-3">Device</th>
-                    <th className="px-4 py-3">Network</th>
-                    <th className="px-4 py-3">Assigned / Dept</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Warranty</th>
+                    <th className="px-4 py-3">{t("assets.colTag")}</th>
+                    <th className="px-4 py-3">{t("assets.colDevice")}</th>
+                    <th className="px-4 py-3">{t("assets.colNetwork")}</th>
+                    <th className="px-4 py-3">{t("assets.colAssigned")}</th>
+                    <th className="px-4 py-3">{t("assets.colStatus")}</th>
+                    <th className="px-4 py-3">{t("assets.colWarranty")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -136,7 +140,7 @@ async function AssetsContent({
                         <div className="font-medium text-zinc-800 dark:text-zinc-200">
                           {a.assignedTo
                             ? a.assignedTo.name
-                            : "Shared / Unassigned"}
+                            : t("assets.sharedUnassigned")}
                         </div>
                         <div className="text-zinc-500">
                           {a.department?.name ?? "—"}

@@ -6,6 +6,7 @@ import { updateSlaPolicyAction } from "@/server/admin/actions";
 import { Button, Card, Input, Label } from "@/components/ui/primitives";
 import { PriorityBadge } from "@/components/tickets/badges";
 import { useToast } from "@/components/motion/Toaster";
+import { useI18n } from "@/i18n/I18nProvider";
 
 interface PolicyItem {
   priority: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
@@ -15,6 +16,7 @@ interface PolicyItem {
 
 function PolicyRow({ item }: { item: PolicyItem }) {
   const { toast } = useToast();
+  const { t } = useI18n();
   const [respond, setRespond] = useState(String(item.respondMinutes));
   const [resolve, setResolve] = useState(String(item.resolveMinutes));
   const [isPending, startTransition] = useTransition();
@@ -38,14 +40,16 @@ function PolicyRow({ item }: { item: PolicyItem }) {
       className="grid grid-cols-1 items-end gap-3 border-b border-zinc-200 py-4 last:border-b-0 sm:grid-cols-5 dark:border-zinc-800"
     >
       <div>
-        <Label>Priority Tier</Label>
+        <Label>{t("slaAdmin.tier")}</Label>
         <div className="mt-1.5">
           <PriorityBadge priority={item.priority} />
         </div>
       </div>
 
       <div>
-        <Label htmlFor={`resp-${item.priority}`}>First Response (min)</Label>
+        <Label htmlFor={`resp-${item.priority}`}>
+          {t("slaAdmin.firstResp")}
+        </Label>
         <Input
           id={`resp-${item.priority}`}
           type="number"
@@ -60,7 +64,9 @@ function PolicyRow({ item }: { item: PolicyItem }) {
       </div>
 
       <div>
-        <Label htmlFor={`res-${item.priority}`}>Target Resolution (min)</Label>
+        <Label htmlFor={`res-${item.priority}`}>
+          {t("slaAdmin.targetRes")}
+        </Label>
         <Input
           id={`res-${item.priority}`}
           type="number"
@@ -81,7 +87,7 @@ function PolicyRow({ item }: { item: PolicyItem }) {
 
       <div className="flex justify-end">
         <Button type="submit" size="sm" loading={isPending}>
-          Save Tier
+          {t("slaAdmin.saveTier")}
         </Button>
       </div>
     </form>
@@ -89,12 +95,11 @@ function PolicyRow({ item }: { item: PolicyItem }) {
 }
 
 export function SlaPolicyEditor({ policies }: { policies: PolicyItem[] }) {
+  const { t } = useI18n();
+
   return (
     <Card className="p-6">
-      <div className="mb-2 text-xs text-zinc-500">
-        Policy edits apply to newly created tickets and subsequent priority
-        changes. All changes are recorded in the Audit Log.
-      </div>
+      <div className="mb-2 text-xs text-zinc-500">{t("slaAdmin.note")}</div>
       <div>
         {policies.map((p) => (
           <PolicyRow key={p.priority} item={p} />

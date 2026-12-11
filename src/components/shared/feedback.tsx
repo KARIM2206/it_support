@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button, Card, Skeleton } from "@/components/ui/primitives";
+import { getServerI18n } from "@/i18n/server";
 
 export function EmptyState({
   title,
@@ -40,7 +41,7 @@ export function EmptyState({
   );
 }
 
-export function Pagination({
+export async function Pagination({
   page,
   totalPages,
   totalItems,
@@ -52,6 +53,7 @@ export function Pagination({
   buildHref: (nextPage: number) => string;
 }) {
   if (totalPages <= 1) return null;
+  const { t } = await getServerI18n();
 
   return (
     <nav
@@ -59,37 +61,37 @@ export function Pagination({
       className="flex flex-wrap items-center justify-between gap-3 pt-4 text-xs text-zinc-600 dark:text-zinc-400"
     >
       <span>
-        Page{" "}
+        {t("common.page")}{" "}
         <strong className="font-semibold text-zinc-900 dark:text-zinc-100">
           {page}
         </strong>{" "}
-        of{" "}
+        {t("common.of")}{" "}
         <strong className="font-semibold text-zinc-900 dark:text-zinc-100">
           {totalPages}
         </strong>{" "}
-        ({totalItems} items)
+        ({totalItems} {t("common.items")})
       </span>
       <div className="flex items-center gap-2">
         {page > 1 ? (
           <Link href={buildHref(page - 1)}>
             <Button variant="outline" size="sm" type="button">
-              Previous
+              {t("common.previous")}
             </Button>
           </Link>
         ) : (
           <Button variant="outline" size="sm" type="button" disabled>
-            Previous
+            {t("common.previous")}
           </Button>
         )}
         {page < totalPages ? (
           <Link href={buildHref(page + 1)}>
             <Button variant="outline" size="sm" type="button">
-              Next
+              {t("common.next")}
             </Button>
           </Link>
         ) : (
           <Button variant="outline" size="sm" type="button" disabled>
-            Next
+            {t("common.next")}
           </Button>
         )}
       </div>

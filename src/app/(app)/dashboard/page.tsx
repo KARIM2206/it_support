@@ -9,6 +9,8 @@ import {
   Timer,
 } from "lucide-react";
 import { formatDurationMinutes } from "@/domain/metrics";
+import type { TranslationKey } from "@/i18n/dictionaries";
+import { getServerI18n } from "@/i18n/server";
 import { requireRole } from "@/lib/session";
 import { getDashboardData } from "@/server/dashboard/queries";
 import { Card } from "@/components/ui/primitives";
@@ -54,40 +56,43 @@ function BarGroup({
 }
 
 async function DashboardContent() {
-  const user = await requireRole("TECHNICIAN", "ADMIN");
+  const [user, { t }] = await Promise.all([
+    requireRole("TECHNICIAN", "ADMIN"),
+    getServerI18n(),
+  ]);
   const data = await getDashboardData(user);
 
   const kpiCards = [
     {
-      label: "Total Tickets",
+      label: t("dashboard.totalTickets"),
       value: data.kpis.totalTickets,
       href: "/tickets",
       icon: Inbox,
       tone: "text-blue-600 bg-blue-50 dark:bg-blue-950/60 dark:text-blue-300",
     },
     {
-      label: "Open & In Progress",
+      label: t("dashboard.openInProgress"),
       value: data.kpis.openCount,
       href: "/tickets?status=IN_PROGRESS",
       icon: Clock,
       tone: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 dark:text-indigo-300",
     },
     {
-      label: "Pending (On Hold)",
+      label: t("dashboard.pendingHold"),
       value: data.kpis.pendingCount,
       href: "/tickets?status=ON_HOLD",
       icon: PauseCircle,
       tone: "text-amber-600 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-300",
     },
     {
-      label: "Resolved & Closed",
+      label: t("dashboard.resolvedClosed"),
       value: data.kpis.resolvedCount,
       href: "/tickets?status=RESOLVED",
       icon: CheckCircle2,
       tone: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300",
     },
     {
-      label: "SLA Breaches",
+      label: t("dashboard.slaBreaches"),
       value: data.kpis.slaBreachesCount,
       href: "/tickets?sla=BREACHED",
       icon: AlertOctagon,
@@ -95,15 +100,23 @@ async function DashboardContent() {
     },
   ];
 
+  const localizedPriority = data.byPriority.map((item) => ({
+    label: t(`priority.${item.label}` as TranslationKey) ?? item.label,
+    count: item.count,
+  }));
+  const localizedCategory = data.byCategory.map((item) => ({
+    label: t(`category.${item.label}` as TranslationKey) ?? item.label,
+    count: item.count,
+  }));
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">
-          IT Support Operational Dashboard
+          {t("dashboard.title")}
         </h1>
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          Live ticket volumes, SLA compliance ({data.kpis.atRiskCount} currently
-          at risk), technician workload, and hardware inventory health.
+          {t("dashboard.subtitle")}
         </p>
       </div>
 
@@ -112,13 +125,13 @@ async function DashboardContent() {
         {kpiCards.map((k) => {
           const Icon = k.icon;
           return (
-            <Link key={k.label} href={k.href}>
+            <Link key={k.href} href={k.href}>
               <Card className="h-full p-4 transition-colors hover:border-blue-400 dark:hover:border-blue-700">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-1.5">
                   <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                     {k.label}
                   </span>
-                  <span className={`rounded-lg p-1.5 ${k.tone}`}>
+                  <span className={`shrink-0 rounded-lg p-1.5 ${k.tone}`}>
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
@@ -131,15 +144,15 @@ async function DashboardContent() {
         })}
 
         <Card className="p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-1.5">
             <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              Avg Resolution (30d)
+              {t("dashboard.avgResolution")}
             </span>
-            <span className="rounded-lg bg-violet-50 p-1.5 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300">
+            <span className="shrink-0 rounded-lg bg-violet-50 p-1.5 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300">
               <Timer className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
-          <p className="mt-2 text-2xl font-bold tracking-tight">
+          <p className="mt-2 text-2xl font-bold tracking-tight" dir="ltr">
             {formatDurationMinutes(data.kpis.avgResolutionMins)}
           </p>
         </Card>
@@ -148,22 +161,22 @@ async function DashboardContent() {
       {/* Distribution Bars */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <BarGroup
-          title="Active Tickets by Priority"
-          items={data.byPriority}
+          title={t("dashboard.byPriority")}
+          items={localizedPriority}
           barColor="bg-orange-500"
         />
         <BarGroup
-          title="Active Tickets by Category"
-          items={data.byCategory}
+          title={t("dashboard.byCategory")}
+          items={localizedCategory}
           barColor="bg-blue-600"
         />
         <BarGroup
-          title="IT Assets by Device Type"
+          title={t("dashboard.assetsByType")}
           items={data.assetsByType}
           barColor="bg-indigo-600"
         />
         <BarGroup
-          title="IT Assets by Operational Status"
+          title={t("dashboard.assetsByStatus")}
           items={data.assetsByStatus}
           barColor="bg-emerald-600"
         />
@@ -172,13 +185,13 @@ async function DashboardContent() {
       {/* Workload + Warranty + Audit */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="p-5">
-          <h2 className="text-sm font-semibold">Technician Workload</h2>
-          <table className="mt-3 w-full text-left text-xs">
+          <h2 className="text-sm font-semibold">{t("dashboard.workload")}</h2>
+          <table className="mt-3 w-full text-start text-xs">
             <thead className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800">
               <tr>
-                <th className="py-2">Technician</th>
-                <th className="py-2 text-right">Active</th>
-                <th className="py-2 text-right">Resolved (30d)</th>
+                <th className="py-2 text-start">{t("dashboard.technician")}</th>
+                <th className="py-2 text-end">{t("dashboard.active")}</th>
+                <th className="py-2 text-end">{t("dashboard.resolved30d")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -192,10 +205,10 @@ async function DashboardContent() {
                       {w.name}
                     </Link>
                   </td>
-                  <td className="py-2.5 text-right font-mono font-semibold">
+                  <td className="py-2.5 text-end font-mono font-semibold">
                     {w.activeCount}
                   </td>
-                  <td className="py-2.5 text-right font-mono text-emerald-700 dark:text-emerald-400">
+                  <td className="py-2.5 text-end font-mono text-emerald-700 dark:text-emerald-400">
                     {w.resolved30dCount}
                   </td>
                 </tr>
@@ -207,18 +220,18 @@ async function DashboardContent() {
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">
-              Warranties Expiring ≤ 30 Days
+              {t("dashboard.expiringWarranties")}
             </h2>
             <Link
               href="/assets?warranty=expiring"
               className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
             >
-              View all
+              {t("dashboard.viewAll")}
             </Link>
           </div>
           {data.expiringAssets.length === 0 ? (
             <p className="mt-3 text-xs text-zinc-500">
-              No active asset warranties expiring in the next 30 days.
+              {t("dashboard.noExpiring")}
             </p>
           ) : (
             <ul className="mt-3 divide-y divide-zinc-100 text-xs dark:divide-zinc-800">
@@ -249,15 +262,15 @@ async function DashboardContent() {
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">
               {data.showGlobalAudit
-                ? "Recent Audit Trail"
-                : "My Recent Activity"}
+                ? t("dashboard.globalAudit")
+                : t("dashboard.myActivity")}
             </h2>
             {data.showGlobalAudit ? (
               <Link
                 href="/admin/audit"
                 className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
               >
-                Full log
+                {t("dashboard.fullLog")}
               </Link>
             ) : null}
           </div>

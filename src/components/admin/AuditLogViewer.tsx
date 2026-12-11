@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
 import { Button, Card, Input, Select } from "@/components/ui/primitives";
 import { Collapse } from "@/components/motion/Collapse";
+import { useI18n } from "@/i18n/I18nProvider";
 import { formatCairoDateTime } from "@/lib/utils";
 
 export interface AuditLogRow {
@@ -65,6 +66,7 @@ export function AuditLogViewer({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { t } = useI18n();
   const [actionQuery, setActionQuery] = useState(filters.action ?? "");
   const [isPending, startTransition] = useTransition();
 
@@ -95,11 +97,11 @@ export function AuditLogViewer({
             <Input
               value={actionQuery}
               onChange={(e) => setActionQuery(e.target.value)}
-              placeholder="Filter action (e.g. STATUS_CHANGED, ROLE_CHANGED, LOGIN_FAILED)..."
-              aria-label="Filter by audit action"
+              placeholder={t("auditAdmin.filterPlaceholder")}
+              aria-label={t("auditAdmin.filterPlaceholder")}
             />
             <Button type="submit" variant="secondary" loading={isPending}>
-              Filter
+              {t("common.filter")}
             </Button>
           </form>
 
@@ -108,7 +110,7 @@ export function AuditLogViewer({
             value={filters.userId ?? ""}
             onChange={(e) => update({ userId: e.target.value || undefined })}
           >
-            <option value="">All Users</option>
+            <option value="">{t("auditAdmin.allUsers")}</option>
             {users.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.name} ({u.role})
@@ -122,7 +124,7 @@ export function AuditLogViewer({
               value={filters.entity ?? ""}
               onChange={(e) => update({ entity: e.target.value || undefined })}
             >
-              <option value="">All Entities</option>
+              <option value="">{t("auditAdmin.allEntities")}</option>
               <option value="Ticket">Ticket</option>
               <option value="Asset">Asset</option>
               <option value="KbArticle">KbArticle</option>
@@ -138,7 +140,7 @@ export function AuditLogViewer({
                 setActionQuery("");
                 router.push(pathname);
               }}
-              title="Reset filters"
+              title={t("common.resetFilters")}
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </Button>
@@ -148,14 +150,14 @@ export function AuditLogViewer({
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-start text-xs">
             <thead className="border-b border-zinc-200 bg-zinc-50 font-medium text-zinc-500 uppercase dark:border-zinc-800 dark:bg-zinc-800/50">
               <tr>
-                <th className="px-4 py-3">Timestamp (Cairo)</th>
-                <th className="px-4 py-3">Actor</th>
-                <th className="px-4 py-3">Action</th>
-                <th className="px-4 py-3">Entity</th>
-                <th className="px-4 py-3">Metadata</th>
+                <th className="px-4 py-3">{t("auditAdmin.colTimestamp")}</th>
+                <th className="px-4 py-3">{t("auditAdmin.colActor")}</th>
+                <th className="px-4 py-3">{t("auditAdmin.colAction")}</th>
+                <th className="px-4 py-3">{t("auditAdmin.colEntity")}</th>
+                <th className="px-4 py-3">{t("auditAdmin.colMetadata")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">

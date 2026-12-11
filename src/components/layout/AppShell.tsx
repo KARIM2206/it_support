@@ -19,14 +19,17 @@ import {
   ShieldCheck,
   PlusCircle,
 } from "lucide-react";
+import type { TranslationKey } from "@/i18n/dictionaries";
+import { useI18n } from "@/i18n/I18nProvider";
 import type { SessionUser } from "@/lib/session";
 import { logoutAction } from "@/server/auth/actions";
 import { cn } from "@/lib/utils";
 import { MOTION_TRANSITION } from "@/components/motion/config";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 
 interface NavItem {
   href: string;
-  label: string;
+  labelKey: TranslationKey;
   icon: typeof Ticket;
   roles: Array<SessionUser["role"]>;
 }
@@ -34,37 +37,37 @@ interface NavItem {
 const MAIN_NAV: NavItem[] = [
   {
     href: "/dashboard",
-    label: "Dashboard",
+    labelKey: "nav.dashboard",
     icon: LayoutDashboard,
     roles: ["TECHNICIAN", "ADMIN"],
   },
   {
     href: "/tickets",
-    label: "Tickets",
+    labelKey: "nav.tickets",
     icon: Ticket,
     roles: ["USER", "TECHNICIAN", "ADMIN"],
   },
   {
     href: "/troubleshooting",
-    label: "Troubleshooting",
+    labelKey: "nav.troubleshooting",
     icon: Terminal,
     roles: ["TECHNICIAN", "ADMIN"],
   },
   {
     href: "/assets",
-    label: "IT Assets",
+    labelKey: "nav.assets",
     icon: HardDrive,
     roles: ["USER", "TECHNICIAN", "ADMIN"],
   },
   {
     href: "/kb",
-    label: "Knowledge Base",
+    labelKey: "nav.kb",
     icon: BookOpen,
     roles: ["USER", "TECHNICIAN", "ADMIN"],
   },
   {
     href: "/users",
-    label: "Users & Access",
+    labelKey: "nav.users",
     icon: Users,
     roles: ["TECHNICIAN", "ADMIN"],
   },
@@ -73,13 +76,13 @@ const MAIN_NAV: NavItem[] = [
 const ADMIN_NAV: NavItem[] = [
   {
     href: "/admin/sla",
-    label: "SLA Policies",
+    labelKey: "nav.slaPolicies",
     icon: Sliders,
     roles: ["ADMIN"],
   },
   {
     href: "/admin/audit",
-    label: "Audit Log",
+    labelKey: "nav.auditLog",
     icon: FileSearch,
     roles: ["ADMIN"],
   },
@@ -94,17 +97,21 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { t, dir } = useI18n();
+  const isRtl = dir === "rtl";
 
   const visibleMain = MAIN_NAV.filter((item) =>
     item.roles.includes(user.role)
   ).map((item) =>
     item.href === "/assets" && user.role === "USER"
-      ? { ...item, label: "My Devices" }
+      ? { ...item, labelKey: "nav.myDevices" as TranslationKey }
       : item
   );
   const visibleAdmin = ADMIN_NAV.filter((item) =>
     item.roles.includes(user.role)
   );
+
+  const roleLabel = t(`role.${user.role}` as TranslationKey);
 
   const renderNavLinks = (onNavigate?: () => void) => (
     <div className="flex flex-1 flex-col justify-between">
@@ -116,7 +123,7 @@ export function AppShell({
             className="flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 text-xs font-medium text-white shadow-xs transition-colors hover:bg-blue-700"
           >
             <PlusCircle className="h-4 w-4" aria-hidden="true" />
-            <span>New Ticket</span>
+            <span>{t("nav.newTicket")}</span>
           </Link>
         </div>
 
@@ -138,7 +145,7 @@ export function AppShell({
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{item.label}</span>
+                <span>{t(item.labelKey)}</span>
               </Link>
             );
           })}
@@ -147,7 +154,7 @@ export function AppShell({
         {visibleAdmin.length > 0 ? (
           <div className="space-y-1 px-2">
             <p className="px-3 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
-              Administration
+              {t("nav.administration")}
             </p>
             <nav aria-label="Admin navigation" className="space-y-1">
               {visibleAdmin.map((item) => {
@@ -168,7 +175,7 @@ export function AppShell({
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </Link>
                 );
               })}
@@ -177,24 +184,25 @@ export function AppShell({
         ) : null}
       </div>
 
-      <div className="border-t border-zinc-200 p-3 dark:border-zinc-800">
+      <div className="space-y-2 border-t border-zinc-200 p-3 dark:border-zinc-800">
+        <LanguageSwitcher className="w-full justify-center" />
         <div className="flex items-center justify-between gap-2 rounded-lg bg-zinc-50 px-3 py-2 dark:bg-zinc-800/60">
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
               {user.name}
             </p>
             <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">
-              {user.role}
+              {roleLabel}
             </p>
           </div>
           <form action={logoutAction}>
             <button
               type="submit"
-              title="Sign out"
-              aria-label="Sign out"
+              title={t("nav.signOut")}
+              aria-label={t("nav.signOut")}
               className="rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-zinc-200 hover:text-zinc-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4 rtl:rotate-180" />
             </button>
           </form>
         </div>
@@ -205,13 +213,13 @@ export function AppShell({
   return (
     <div className="flex min-h-screen bg-zinc-50 dark:bg-zinc-950">
       {/* Desktop sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-zinc-200 bg-white lg:flex dark:border-zinc-800 dark:bg-zinc-900">
+      <aside className="hidden w-64 shrink-0 flex-col border-e border-zinc-200 bg-white lg:flex dark:border-zinc-800 dark:bg-zinc-900">
         <div className="flex h-14 items-center gap-2.5 border-b border-zinc-200 px-4 dark:border-zinc-800">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </div>
-          <span className="text-sm font-semibold tracking-tight">
-            IT Service Desk
+          <span className="truncate text-sm font-semibold tracking-tight">
+            {t("appName")}
           </span>
         </div>
         <div className="flex flex-1 flex-col pt-4">{renderNavLinks()}</div>
@@ -230,18 +238,21 @@ export function AppShell({
               className="fixed inset-0 bg-black/45"
             />
             <m.aside
-              initial={{ x: -240 }}
+              initial={{ x: isRtl ? 260 : -260 }}
               animate={{ x: 0 }}
-              exit={{ x: -240 }}
+              exit={{ x: isRtl ? 260 : -260 }}
               transition={MOTION_TRANSITION.base}
-              className="fixed inset-y-0 left-0 z-10 flex w-64 flex-col border-r border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+              className={cn(
+                "fixed inset-y-0 z-10 flex w-64 flex-col border-e border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900",
+                isRtl ? "right-0" : "left-0"
+              )}
             >
               <div className="flex h-14 items-center justify-between border-b border-zinc-200 px-4 dark:border-zinc-800">
                 <div className="flex items-center gap-2">
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white">
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                   </div>
-                  <span className="text-sm font-semibold">IT Service Desk</span>
+                  <span className="text-sm font-semibold">{t("appName")}</span>
                 </div>
                 <button
                   type="button"
@@ -271,10 +282,8 @@ export function AppShell({
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="text-sm font-semibold">IT Service Desk</span>
-          <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-            {user.role}
-          </span>
+          <span className="truncate text-sm font-semibold">{t("appName")}</span>
+          <LanguageSwitcher />
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">

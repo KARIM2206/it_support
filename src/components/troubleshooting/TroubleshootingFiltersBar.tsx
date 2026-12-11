@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { RotateCcw, Search } from "lucide-react";
 import { Button, Card, Input, Select } from "@/components/ui/primitives";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export function TroubleshootingFiltersBar({
   filters,
@@ -20,6 +21,7 @@ export function TroubleshootingFiltersBar({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { t } = useI18n();
   const [q, setQ] = useState(filters.q ?? "");
   const [isPending, startTransition] = useTransition();
 
@@ -46,17 +48,17 @@ export function TroubleshootingFiltersBar({
           className="flex gap-1.5 sm:col-span-2"
         >
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-2.5 left-2.5 h-4 w-4 text-zinc-400" />
+            <Search className="pointer-events-none absolute start-2.5 top-2.5 h-4 w-4 text-zinc-400" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search symptoms, root cause, or ticket..."
-              aria-label="Search troubleshooting cases"
-              className="pl-8"
+              placeholder={t("ts.searchPlaceholder")}
+              aria-label={t("ts.searchPlaceholder")}
+              className="ps-8"
             />
           </div>
           <Button type="submit" variant="secondary" loading={isPending}>
-            Search
+            {t("common.search")}
           </Button>
         </form>
 
@@ -65,7 +67,7 @@ export function TroubleshootingFiltersBar({
           value={filters.issueType ?? ""}
           onChange={(e) => update({ issueType: e.target.value || undefined })}
         >
-          <option value="">All Scenarios</option>
+          <option value="">{t("ts.allScenarios")}</option>
           <option value="IP_CONFIGURATION">IP Configuration</option>
           <option value="DNS">DNS Resolution</option>
           <option value="DHCP">DHCP / APIPA</option>
@@ -84,10 +86,10 @@ export function TroubleshootingFiltersBar({
             update({ technicianId: e.target.value || undefined })
           }
         >
-          <option value="">All Technicians</option>
-          {technicians.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
+          <option value="">{t("ts.allTechs")}</option>
+          {technicians.map((tech) => (
+            <option key={tech.id} value={tech.id}>
+              {tech.name}
             </option>
           ))}
         </Select>
@@ -98,9 +100,9 @@ export function TroubleshootingFiltersBar({
             value={filters.state ?? ""}
             onChange={(e) => update({ state: e.target.value || undefined })}
           >
-            <option value="">Open &amp; Solved</option>
-            <option value="open">Investigating</option>
-            <option value="solved">Solved</option>
+            <option value="">{t("ts.openAndSolved")}</option>
+            <option value="open">{t("ts.investigating")}</option>
+            <option value="solved">{t("ts.solved")}</option>
           </Select>
           <Button
             type="button"
@@ -110,7 +112,7 @@ export function TroubleshootingFiltersBar({
               setQ("");
               router.push(pathname);
             }}
-            title="Reset filters"
+            title={t("common.resetFilters")}
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </Button>

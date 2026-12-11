@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { PlusCircle, Ticket as TicketIcon } from "lucide-react";
 import { requireUser } from "@/lib/session";
+import { getServerI18n } from "@/i18n/server";
 import { listTickets } from "@/server/tickets/queries";
 import { TicketFiltersBar } from "@/components/tickets/TicketFiltersBar";
 import { TicketListView } from "@/components/tickets/TicketListView";
@@ -16,9 +17,10 @@ async function TicketsContent({
 }: {
   searchParamsPromise: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [user, rawSearchParams] = await Promise.all([
+  const [user, rawSearchParams, { t }] = await Promise.all([
     requireUser(),
     searchParamsPromise,
+    getServerI18n(),
   ]);
   const data = await listTickets(user, rawSearchParams);
   const isStaff = user.role !== "USER";
@@ -38,11 +40,10 @@ async function TicketsContent({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">
-            {isStaff ? "Support Tickets Queue" : "My Support Tickets"}
+            {isStaff ? t("tickets.queueTitle") : t("tickets.myTitle")}
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            {data.totalItems} ticket{data.totalItems === 1 ? "" : "s"} matching
-            current filters
+            {data.totalItems} {t("tickets.matchingCount")}
           </p>
         </div>
 
@@ -51,7 +52,7 @@ async function TicketsContent({
           className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-3.5 text-sm font-medium text-white shadow-xs hover:bg-blue-700"
         >
           <PlusCircle className="h-4 w-4" aria-hidden="true" />
-          New Ticket
+          {t("tickets.newButton")}
         </Link>
       </div>
 
@@ -64,9 +65,9 @@ async function TicketsContent({
       {data.items.length === 0 ? (
         <EmptyState
           icon={<TicketIcon className="h-5 w-5" />}
-          title="No tickets found"
-          description="No support tickets match the active filters, or none have been opened yet."
-          actionLabel="Clear Filters"
+          title={t("tickets.emptyTitle")}
+          description={t("tickets.emptyDesc")}
+          actionLabel={t("common.clearFilters")}
           actionHref="/tickets"
         />
       ) : (

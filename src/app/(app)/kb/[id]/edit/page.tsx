@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requireRole } from "@/lib/session";
+import { getServerI18n } from "@/i18n/server";
 import { getKbArticleDetail } from "@/server/kb/queries";
 import { KbArticleEditor } from "@/components/kb/KbArticleEditor";
 import { TableSkeleton } from "@/components/shared/feedback";
@@ -12,9 +13,10 @@ async function EditKbContent({
 }: {
   paramsPromise: Promise<{ id: string }>;
 }) {
-  const [user, { id }] = await Promise.all([
+  const [user, { id }, { t }] = await Promise.all([
     requireRole("TECHNICIAN", "ADMIN"),
     paramsPromise,
+    getServerI18n(),
   ]);
   const detail = await getKbArticleDetail(user, id);
   if (!detail) notFound();
@@ -28,11 +30,11 @@ async function EditKbContent({
           href={`/kb/${a.id}`}
           className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Playbook
+          <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+          {t("kb.backPlaybook")}
         </Link>
         <h1 className="mt-2 text-xl font-semibold tracking-tight">
-          Edit Playbook
+          {t("kb.editButton")}
         </h1>
       </div>
 

@@ -21,8 +21,10 @@ export function AnimatedBar({
         whileInView={{ scaleX: clamped / 100 }}
         viewport={{ once: true }}
         transition={{ duration: 0.45, ease: MOTION_EASE }}
-        style={{ transformOrigin: "left" }}
-        className={cn("h-full w-full rounded-full bg-blue-600", className)}
+        className={cn(
+          "h-full w-full origin-left rounded-full bg-blue-600 rtl:origin-right",
+          className
+        )}
       />
     </div>
   );

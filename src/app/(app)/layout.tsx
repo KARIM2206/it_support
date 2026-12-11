@@ -1,17 +1,23 @@
 import { Suspense, type ReactNode } from "react";
+import { getServerLocale } from "@/i18n/server";
+import { I18nProvider } from "@/i18n/I18nProvider";
 import { requireUser } from "@/lib/session";
 import { AppShell } from "@/components/layout/AppShell";
 import { Skeleton } from "@/components/ui/primitives";
 
 async function AuthenticatedLayout({ children }: { children: ReactNode }) {
-  const user = await requireUser();
-  return <AppShell user={user}>{children}</AppShell>;
+  const [user, locale] = await Promise.all([requireUser(), getServerLocale()]);
+  return (
+    <I18nProvider initialLocale={locale}>
+      <AppShell user={user}>{children}</AppShell>
+    </I18nProvider>
+  );
 }
 
 function ShellFallback() {
   return (
     <div className="flex min-h-screen bg-zinc-50 dark:bg-zinc-950">
-      <div className="hidden w-60 border-r border-zinc-200 bg-white p-4 lg:block dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="hidden w-60 border-e border-zinc-200 bg-white p-4 lg:block dark:border-zinc-800 dark:bg-zinc-900">
         <Skeleton className="h-6 w-36" />
         <div className="mt-6 space-y-2">
           <Skeleton className="h-9 w-full" />

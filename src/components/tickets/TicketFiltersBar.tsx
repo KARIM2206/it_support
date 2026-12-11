@@ -4,6 +4,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Search, RotateCcw } from "lucide-react";
 import { Button, Card, Input, Select } from "@/components/ui/primitives";
+import { useI18n } from "@/i18n/I18nProvider";
 import type { TicketFilters } from "@/validation/ticket";
 
 export function TicketFiltersBar({
@@ -18,6 +19,7 @@ export function TicketFiltersBar({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { t } = useI18n();
   const [q, setQ] = useState(filters.q ?? "");
   const [isPending, startTransition] = useTransition();
 
@@ -56,14 +58,14 @@ export function TicketFiltersBar({
             <div className="relative flex-1">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute top-2.5 left-2.5 h-4 w-4 text-zinc-400"
+                className="pointer-events-none absolute start-2.5 top-2.5 h-4 w-4 text-zinc-400"
               />
               <Input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Search title, symptoms, or INC-000003..."
-                aria-label="Search tickets"
-                className="pl-8"
+                placeholder={t("tickets.searchPlaceholder")}
+                aria-label={t("tickets.searchPlaceholder")}
+                className="ps-8"
               />
             </div>
             <Button
@@ -72,7 +74,7 @@ export function TicketFiltersBar({
               size="md"
               loading={isPending}
             >
-              Search
+              {t("common.search")}
             </Button>
           </div>
         </form>
@@ -82,12 +84,12 @@ export function TicketFiltersBar({
           value={filters.status ?? ""}
           onChange={(e) => updateParam({ status: e.target.value || undefined })}
         >
-          <option value="">All Statuses</option>
-          <option value="OPEN">Open</option>
-          <option value="IN_PROGRESS">In Progress</option>
-          <option value="ON_HOLD">On Hold</option>
-          <option value="RESOLVED">Resolved</option>
-          <option value="CLOSED">Closed</option>
+          <option value="">{t("tickets.allStatuses")}</option>
+          <option value="OPEN">{t("status.OPEN")}</option>
+          <option value="IN_PROGRESS">{t("status.IN_PROGRESS")}</option>
+          <option value="ON_HOLD">{t("status.ON_HOLD")}</option>
+          <option value="RESOLVED">{t("status.RESOLVED")}</option>
+          <option value="CLOSED">{t("status.CLOSED")}</option>
         </Select>
 
         <Select
@@ -97,11 +99,11 @@ export function TicketFiltersBar({
             updateParam({ category: e.target.value || undefined })
           }
         >
-          <option value="">All Categories</option>
-          <option value="NETWORK">Network</option>
-          <option value="HARDWARE">Hardware</option>
-          <option value="SOFTWARE">Software</option>
-          <option value="ACCOUNT">Account</option>
+          <option value="">{t("tickets.allCategories")}</option>
+          <option value="NETWORK">{t("category.NETWORK")}</option>
+          <option value="HARDWARE">{t("category.HARDWARE")}</option>
+          <option value="SOFTWARE">{t("category.SOFTWARE")}</option>
+          <option value="ACCOUNT">{t("category.ACCOUNT")}</option>
         </Select>
 
         <Select
@@ -111,11 +113,11 @@ export function TicketFiltersBar({
             updateParam({ priority: e.target.value || undefined })
           }
         >
-          <option value="">All Priorities</option>
-          <option value="CRITICAL">Critical</option>
-          <option value="HIGH">High</option>
-          <option value="MEDIUM">Medium</option>
-          <option value="LOW">Low</option>
+          <option value="">{t("tickets.allPriorities")}</option>
+          <option value="CRITICAL">{t("priority.CRITICAL")}</option>
+          <option value="HIGH">{t("priority.HIGH")}</option>
+          <option value="MEDIUM">{t("priority.MEDIUM")}</option>
+          <option value="LOW">{t("priority.LOW")}</option>
         </Select>
 
         <Select
@@ -123,11 +125,11 @@ export function TicketFiltersBar({
           value={filters.sla ?? ""}
           onChange={(e) => updateParam({ sla: e.target.value || undefined })}
         >
-          <option value="">All SLA States</option>
-          <option value="BREACHED">Breached</option>
-          <option value="AT_RISK">At Risk (&lt;25% left)</option>
-          <option value="ON_TRACK">On Track</option>
-          <option value="MET">SLA Met (Resolved)</option>
+          <option value="">{t("tickets.allSla")}</option>
+          <option value="BREACHED">{t("sla.BREACHED")}</option>
+          <option value="AT_RISK">{t("sla.AT_RISK")}</option>
+          <option value="ON_TRACK">{t("sla.ON_TRACK")}</option>
+          <option value="MET">{t("sla.MET")}</option>
         </Select>
       </div>
 
@@ -137,11 +139,11 @@ export function TicketFiltersBar({
             aria-label="Filter by ticket kind"
             value={filters.kind ?? ""}
             onChange={(e) => updateParam({ kind: e.target.value || undefined })}
-            className="w-40"
+            className="w-44"
           >
-            <option value="">Incidents &amp; Requests</option>
-            <option value="INCIDENT">Incidents only</option>
-            <option value="REQUEST">Service Requests</option>
+            <option value="">{t("tickets.allKinds")}</option>
+            <option value="INCIDENT">{t("tickets.incidentsOnly")}</option>
+            <option value="REQUEST">{t("tickets.requestsOnly")}</option>
           </Select>
 
           {isStaff ? (
@@ -153,12 +155,12 @@ export function TicketFiltersBar({
               }
               className="w-48"
             >
-              <option value="">All Assignees</option>
-              <option value="me">Assigned to me</option>
-              <option value="unassigned">Unassigned</option>
-              {technicians.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
+              <option value="">{t("tickets.allAssignees")}</option>
+              <option value="me">{t("tickets.assignedToMe")}</option>
+              <option value="unassigned">{t("common.unassigned")}</option>
+              {technicians.map((tech) => (
+                <option key={tech.id} value={tech.id}>
+                  {tech.name}
                 </option>
               ))}
             </Select>
@@ -173,7 +175,7 @@ export function TicketFiltersBar({
           className="text-xs"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          Reset filters
+          {t("common.resetFilters")}
         </Button>
       </div>
     </Card>

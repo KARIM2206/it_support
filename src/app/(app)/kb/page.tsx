@@ -3,6 +3,8 @@ import Link from "next/link";
 import { BookOpen, PlusCircle } from "lucide-react";
 import { can } from "@/domain/permissions";
 import { requireUser } from "@/lib/session";
+import { getServerI18n } from "@/i18n/server";
+import type { TranslationKey } from "@/i18n/dictionaries";
 import { listKbArticles } from "@/server/kb/queries";
 import { Card } from "@/components/ui/primitives";
 import { KbFiltersBar } from "@/components/kb/KbFiltersBar";
@@ -16,9 +18,10 @@ async function KbListContent({
 }: {
   searchParamsPromise: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [user, rawParams] = await Promise.all([
+  const [user, rawParams, { t }] = await Promise.all([
     requireUser(),
     searchParamsPromise,
+    getServerI18n(),
   ]);
   const { articles, filters } = await listKbArticles(rawParams);
   const canWrite = can(user, "kb.write");
@@ -28,11 +31,10 @@ async function KbListContent({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">
-            Troubleshooting Knowledge Base
+            {t("kb.title")}
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            {articles.length} structured technical playbooks (symptoms,
-            diagnostic commands, root causes, and step-by-step fixes)
+            {articles.length} · {t("kb.subtitle")}
           </p>
         </div>
 
@@ -42,7 +44,7 @@ async function KbListContent({
             className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-3.5 text-sm font-medium text-white hover:bg-blue-700"
           >
             <PlusCircle className="h-4 w-4" aria-hidden="true" />
-            New Playbook
+            {t("kb.newButton")}
           </Link>
         ) : null}
       </div>
@@ -52,9 +54,9 @@ async function KbListContent({
       {articles.length === 0 ? (
         <EmptyState
           icon={<BookOpen className="h-5 w-5" />}
-          title="No playbooks match your search"
+          title={t("kb.emptyTitle")}
           description="Try searching by symptom, IP (169.254), command (nslookup), or clear filters."
-          actionLabel="Clear Filters"
+          actionLabel={t("common.clearFilters")}
           actionHref="/kb"
         />
       ) : (
@@ -66,7 +68,7 @@ async function KbListContent({
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
                       <span className="rounded bg-blue-50 px-2 py-0.5 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                        {art.category}
+                        {t(`category.${art.category}` as TranslationKey)}
                       </span>
                       <span className="rounded bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                         {formatIssueTypeLabel(art.issueType)}
