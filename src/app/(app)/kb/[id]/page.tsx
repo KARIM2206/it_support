@@ -8,13 +8,13 @@ import type { TranslationKey } from "@/i18n/dictionaries";
 import { getKbArticleDetail } from "@/server/kb/queries";
 import { Card } from "@/components/ui/primitives";
 import { SafeMarkdown } from "@/components/kb/SafeMarkdown";
-import {
-  formatIssueTypeLabel,
-  PriorityBadge,
-  StatusBadge,
-} from "@/components/tickets/badges";
+import { PriorityBadge, StatusBadge } from "@/components/tickets/badges";
 import { TableSkeleton } from "@/components/shared/feedback";
-import { formatCairoDateTime, formatTicketNumber } from "@/lib/utils";
+import {
+  formatCairoDateTime,
+  formatIssueTypeLabel,
+  formatTicketNumber,
+} from "@/lib/utils";
 
 async function KbDetailContent({
   paramsPromise,

@@ -34,8 +34,7 @@ import {
 import { Collapse } from "@/components/motion/Collapse";
 import { useToast } from "@/components/motion/Toaster";
 import { useI18n } from "@/i18n/I18nProvider";
-import { formatCairoDateTime } from "@/lib/utils";
-import { formatIssueTypeLabel } from "@/components/tickets/badges";
+import { formatCairoDateTime, formatIssueTypeLabel } from "@/lib/utils";
 
 export interface DiagnosticStepData {
   id: string;

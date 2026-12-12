@@ -5,14 +5,14 @@ import { requireRole } from "@/lib/session";
 import { getServerI18n } from "@/i18n/server";
 import { listTroubleshootingCases } from "@/server/troubleshooting/queries";
 import { Card } from "@/components/ui/primitives";
-import {
-  formatIssueTypeLabel,
-  PriorityBadge,
-  StatusBadge,
-} from "@/components/tickets/badges";
+import { PriorityBadge, StatusBadge } from "@/components/tickets/badges";
 import { EmptyState, TableSkeleton } from "@/components/shared/feedback";
 import { StaggerItem, StaggerList } from "@/components/motion/StaggerList";
-import { formatCairoDateTime, formatTicketNumber } from "@/lib/utils";
+import {
+  formatCairoDateTime,
+  formatIssueTypeLabel,
+  formatTicketNumber,
+} from "@/lib/utils";
 import { TroubleshootingFiltersBar } from "@/components/troubleshooting/TroubleshootingFiltersBar";
 
 async function TroubleshootingListContent({

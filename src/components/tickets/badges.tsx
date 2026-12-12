@@ -105,7 +105,3 @@ export function KindBadge({
     </span>
   );
 }
-
-export function formatIssueTypeLabel(issueType: string): string {
-  return issueType.replace(/_/g, " ");
-}

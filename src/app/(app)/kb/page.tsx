@@ -8,10 +8,9 @@ import type { TranslationKey } from "@/i18n/dictionaries";
 import { listKbArticles } from "@/server/kb/queries";
 import { Card } from "@/components/ui/primitives";
 import { KbFiltersBar } from "@/components/kb/KbFiltersBar";
-import { formatIssueTypeLabel } from "@/components/tickets/badges";
 import { StaggerItem, StaggerList } from "@/components/motion/StaggerList";
 import { EmptyState, TableSkeleton } from "@/components/shared/feedback";
-import { formatCairoDate } from "@/lib/utils";
+import { formatCairoDate, formatIssueTypeLabel } from "@/lib/utils";
 
 async function KbListContent({
   searchParamsPromise,

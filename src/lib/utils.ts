@@ -79,3 +79,7 @@ export function formatRelativeTime(
   const label = remHours > 0 ? `${days}d ${remHours}h` : `${days}d`;
   return diffMin > 0 ? `in ${label}` : `${label} ago`;
 }
+
+export function formatIssueTypeLabel(issueType: string): string {
+  return issueType.replace(/_/g, " ");
+}

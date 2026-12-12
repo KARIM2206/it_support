@@ -6,13 +6,13 @@ import { requireRole } from "@/lib/session";
 import { getServerI18n } from "@/i18n/server";
 import { getTroubleshootingCaseDetail } from "@/server/troubleshooting/queries";
 import { Card } from "@/components/ui/primitives";
-import {
-  formatIssueTypeLabel,
-  PriorityBadge,
-  StatusBadge,
-} from "@/components/tickets/badges";
+import { PriorityBadge, StatusBadge } from "@/components/tickets/badges";
 import { TableSkeleton } from "@/components/shared/feedback";
-import { formatCairoDateTime, formatTicketNumber } from "@/lib/utils";
+import {
+  formatCairoDateTime,
+  formatIssueTypeLabel,
+  formatTicketNumber,
+} from "@/lib/utils";
 
 async function CaseReportContent({
   paramsPromise,
